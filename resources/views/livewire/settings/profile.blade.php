@@ -1,5 +1,6 @@
 <?php
 
+use App\Domain\Audit\ActivityLogger;
 use App\Models\User;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Session;
@@ -11,20 +12,32 @@ new class extends Component {
     public string $email = '';
     public ?string $phone = null;
 
+    public ?string $birth_date = null;
+    public ?string $gender = null;
+    public ?string $address = null;
+    public bool $marketing_consent = false;
+
     /**
      * Mount the component.
      */
     public function mount(): void
     {
-        $this->name = Auth::user()->name;
-        $this->email = Auth::user()->email;
-        $this->phone = Auth::user()->phone;
+        $user = Auth::user();
+        $profile = $user->customerProfile;
+
+        $this->name = $user->name;
+        $this->email = $user->email;
+        $this->phone = $user->phone;
+        $this->birth_date = $profile?->birth_date?->toDateString();
+        $this->gender = $profile?->gender;
+        $this->address = $profile?->address;
+        $this->marketing_consent = $profile?->marketing_consent_at !== null;
     }
 
     /**
      * Update the profile information for the currently authenticated user.
      */
-    public function updateProfileInformation(): void
+    public function updateProfileInformation(ActivityLogger $logger): void
     {
         $user = Auth::user();
 
@@ -41,15 +54,38 @@ new class extends Component {
             ],
 
             'phone' => ['nullable', 'string', 'max:32'],
+            'birth_date' => ['nullable', 'date', 'before_or_equal:today'],
+            'gender' => ['nullable', 'string', 'in:male,female,other,prefer_not_to_say'],
+            'address' => ['nullable', 'string', 'max:500'],
+            'marketing_consent' => ['boolean'],
         ]);
 
-        $user->fill($validated);
+        $user->fill([
+            'name' => $validated['name'],
+            'email' => $validated['email'],
+            'phone' => $validated['phone'],
+        ]);
 
         if ($user->isDirty('email')) {
             $user->email_verified_at = null;
         }
 
         $user->save();
+
+        $profile = $user->customerProfile()->firstOrCreate();
+
+        $profile->update([
+            'birth_date' => $validated['birth_date'] ?: null,
+            'gender' => $validated['gender'],
+            'address' => $validated['address'],
+            'marketing_consent_at' => $validated['marketing_consent']
+                ? ($profile->marketing_consent_at ?? now())
+                : null,
+        ]);
+
+        $logger->log('customer.profile_updated', $user, null, $profile, [
+            'fields' => ['birth_date', 'gender', 'address', 'marketing_consent'],
+        ]);
 
         $this->dispatch('profile-updated', name: $user->name);
     }
@@ -76,7 +112,7 @@ new class extends Component {
 <section class="w-full">
     @include('partials.settings-heading')
 
-    <x-settings.layout heading="Profile" subheading="Update your name and email address">
+    <x-settings.layout heading="Profile" subheading="Update your name, email address and customer details">
         <form wire:submit="updateProfileInformation" class="my-6 w-full space-y-6">
             <flux:input wire:model="name" label="{{ __('Name') }}" type="text" name="name" required autofocus autocomplete="name" />
 
@@ -106,6 +142,21 @@ new class extends Component {
                     </div>
                 @endif
             </div>
+
+            <div class="grid gap-5 sm:grid-cols-2">
+                <flux:input wire:model="birth_date" label="{{ __('Birth date') }}" type="date" name="birth_date" />
+                <flux:select wire:model="gender" label="{{ __('Gender') }}">
+                    <flux:select.option value="">—</flux:select.option>
+                    <flux:select.option value="male">Male</flux:select.option>
+                    <flux:select.option value="female">Female</flux:select.option>
+                    <flux:select.option value="other">Other</flux:select.option>
+                    <flux:select.option value="prefer_not_to_say">Prefer not to say</flux:select.option>
+                </flux:select>
+            </div>
+
+            <flux:textarea wire:model="address" label="{{ __('Address') }}" rows="2" />
+
+            <flux:checkbox wire:model="marketing_consent" label="{{ __('Receive marketing updates from businesses you join') }}" />
 
             <div class="flex items-center gap-4">
                 <div class="flex items-center justify-end">

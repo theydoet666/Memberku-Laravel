@@ -34,6 +34,13 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Volt::route('invitations/{token}', 'invitations.show')
         ->middleware('throttle:20,1')
         ->name('invitations.show');
+
+    Volt::route('join/{business}', 'membership.join')
+        ->middleware('throttle:20,1')
+        ->name('membership.join');
+
+    Volt::route('my/memberships/{membership}', 'membership.card')
+        ->name('membership.card');
 });
 
 Route::middleware(['auth', 'verified', 'business.context'])->group(function () {
@@ -48,6 +55,15 @@ Route::middleware(['auth', 'verified', 'business.context'])->group(function () {
 
     Route::get('app/{business}/team/{businessUser}', TeamMemberController::class)
         ->name('business.team.show');
+
+    Volt::route('app/{business}/members', 'membership.index')
+        ->name('business.members');
+
+    Volt::route('app/{business}/members/scan', 'membership.scan')
+        ->name('business.members.scan');
+
+    Volt::route('app/{business}/members/{membership}', 'membership.show')
+        ->name('business.members.show');
 });
 
 Route::middleware(['auth', 'verified', 'super.admin'])->group(function () {

@@ -23,9 +23,9 @@
 - `business_settings`: pengaturan tenant.
 
 ### Membership
-- `memberships`: satu baris per customer per business.
-- `membership_status_histories`: histori status.
-- `membership_cards`: kartu digital dan identitas QR.
+- `memberships`: satu baris per customer (`users.id`) per business; nomor member unik per usaha dan format tenant.
+- `membership_status_histories`: histori status append-only.
+- `membership_cards`: kartu digital dan identitas QR; `public_code` terenkripsi + `public_code_hash` untuk lookup.
 
 ### Loyalty
 - `loyalty_programs`: program stamp milik usaha.
@@ -59,6 +59,9 @@
 12. `business_invitations.token_hash` unik dan hanya menyimpan hash SHA-256; token mentah tidak pernah masuk database.
 13. `businesses.business_category_id` memakai `nullOnDelete`; kategori yang masih dipakai tidak boleh dihapus dari aplikasi.
 14. Status usaha (`pending`, `active`, `suspended`, `archived`) hanya diubah super admin dan dicatat di `activity_logs`.
+15. `memberships.customer_id` merujuk ke `users` (akun global), bukan `customer_profiles`; detail profil tetap di `customer_profiles`.
+16. `membership_cards.public_code` disimpan terenkripsi (Laravel `encrypted`), dan `public_code_hash` unik per `business_id` untuk lookup tanpa menyimpan token mentah.
+17. `businesses.member_number_sequence` adalah counter atomik yang di-increment di dalam transaksi dengan row lock untuk menjamin nomor member unik per usaha.
 
 ## 4. SQL Baseline
 

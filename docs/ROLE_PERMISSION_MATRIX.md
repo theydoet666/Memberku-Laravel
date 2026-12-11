@@ -1,6 +1,6 @@
 # Role & Permission Matrix — MEMBERKU
 
-Dokumen ini mengikat implementasi Phase 02–03. Perubahan matrix harus disertai migration/test yang sesuai.
+Dokumen ini mengikat implementasi Phase 02–04. Perubahan matrix harus disertai migration/test yang sesuai.
 
 ## 1. Prinsip
 
@@ -112,12 +112,16 @@ Undangan staff memakai token acak yang disimpan sebagai hash SHA-256, berlaku 7 
 | `business_category.created/updated/status_changed/deleted` | CRUD kategori oleh super admin |
 | `platform.admin.access` | Setiap akses route platform |
 | `platform.super_admin.promoted` | Promosi super admin via CLI |
+| `membership.joined` | Customer bergabung menjadi member (metadata `source`, `member_number`, `card_id`) |
+| `membership.status_changed` | Status membership berubah (metadata `from`, `to`, `reason`) |
+| `customer.profile_updated` | Profil customer diubah (birth date, gender, alamat, consent) |
 
 Metadata audit tidak boleh memuat password, raw token QR, session, OTP, atau data pribadi berlebihan.
 
-## 8. Batas Phase 03
+## 8. Batas Phase 04
 
-- Onboarding, pengaturan tenant, CRUD tim, undangan staff, dan area platform sudah tersedia.
+- Onboarding, pengaturan tenant, tim, undangan staff, area platform, customer profile, dan membership (join, nomor member, status + histori, kartu + QR) sudah tersedia.
 - Role `owner` tidak dapat diundang atau dinonaktifkan; kepemilikan tunggal dijaga service.
 - Status usaha hanya dapat diubah super admin dan selalu diaudit.
-- Permission `customer`, `membership`, `loyalty`, `transaction`, `reward`, dan `report` baru berupa matrix; implementasi fitur mengikuti phase masing-masing.
+- Permission `loyalty`, `transaction`, `reward`, dan `report` baru berupa matrix; implementasi fitur mengikuti phase masing-masing.
+- Kartu digital menampilkan identitas member saja; saldo stamp, riwayat transaksi, dan reward belum tersedia (Phase 05+).

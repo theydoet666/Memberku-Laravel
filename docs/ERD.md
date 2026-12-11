@@ -10,7 +10,7 @@ erDiagram
     USERS ||--o{ BUSINESS_INVITATIONS : sends
     BUSINESSES ||--|| BUSINESS_SETTINGS : configures
     BUSINESSES ||--o{ MEMBERSHIPS : owns
-    CUSTOMER_PROFILES ||--o{ MEMBERSHIPS : joins
+    USERS ||--o{ MEMBERSHIPS : joins
     MEMBERSHIPS ||--o{ MEMBERSHIP_STATUS_HISTORIES : changes
     MEMBERSHIPS ||--o| MEMBERSHIP_CARDS : has
     BUSINESSES ||--o{ LOYALTY_PROGRAMS : creates
@@ -39,7 +39,7 @@ erDiagram
 - `business_categories` mengelompokkan tenant dan dikelola super admin.
 - `business_users` menentukan akses owner/manager/staff per tenant.
 - `business_invitations` menyimpan undangan staff dengan token hash sekali pakai dan masa berlaku 7 hari.
-- `memberships` menghubungkan customer dengan usaha; satu customer hanya satu membership per usaha.
+- `memberships` menghubungkan **akun global (`users`)** dengan usaha; satu customer hanya satu membership per usaha. Detail profil konsumen tetap di `customer_profiles` (one-to-one dengan `users`).
 - `loyalty_programs` dan `loyalty_stamp_rules` menentukan aturan stamp tiap usaha.
 - `loyalty_wallets` memisahkan saldo berdasarkan membership, program, dan cycle.
 - `stamp_ledgers` adalah catatan mutasi yang menjadi sumber audit.

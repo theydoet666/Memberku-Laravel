@@ -39,6 +39,7 @@ class Business extends Model
         return [
             'status' => BusinessStatus::class,
             'member_number_padding' => 'integer',
+            'member_number_sequence' => 'integer',
             'deleted_at' => 'datetime',
         ];
     }
@@ -61,6 +62,11 @@ class Business extends Model
     public function invitations(): HasMany
     {
         return $this->hasMany(BusinessInvitation::class);
+    }
+
+    public function memberships(): HasMany
+    {
+        return $this->hasMany(Membership::class);
     }
 
     public function users(): BelongsToMany

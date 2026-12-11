@@ -54,8 +54,8 @@ composer show -a laravel/framework
 | 00 | Repository & Environment Audit | **Selesai** |
 | 01 | Project Foundation | **Selesai** |
 | 02 | Identity, Authentication & Authorization | **Selesai** |
-| 03 | Tenant & Super Admin | Belum dimulai |
-| 04 | Customer & Membership | Belum dimulai |
+| 03 | Tenant & Super Admin | **Selesai** |
+| 04 | Customer & Membership | **Selesai** |
 | 05 | Loyalty Program & Stamp Rules | Belum dimulai |
 | 06 | Transactions & Stamp Engine | Belum dimulai |
 | 07 | Rewards & Redemption | Belum dimulai |
@@ -193,3 +193,46 @@ npm run build                 # built in 778 ms
 - Menonaktifkan staff membatalkan undangan tertunda untuk email tersebut.
 - Super admin tidak otomatis mendapat akses operasional tenant.
 - Fitur membership/loyalty/transaksi merupakan scope Phase 04 dan belum dimulai.
+
+---
+
+## Phase 04 — Customer & Membership
+
+**Status:** Selesai  
+**Tanggal:** 11 Desember 2026
+
+| # | Item | Bukti | Status |
+|---|---|---|---|
+| 1 | Customer profile & pengelolaan data pribadi | `customer_profiles` di-update dari `settings.profile` (birth date, gender, alamat, consent) + audit `customer.profile_updated` | [x] |
+| 2 | Join membership via link/QR usaha & pendaftaran staff | `membership.join` (self-join) + `joinByStaff` (akun existing) | [x] |
+| 3 | Pencarian customer aman (HP/email/member number) | Pencarian scoped tenant di `membership.index` | [x] |
+| 4 | Membership unique `(business_id, customer_id)` | Constraint unik + join idempotent | [x] |
+| 5 | Nomor member otomatis unik per business | `businesses.member_number_sequence` + format tenant | [x] |
+| 6 | Status `pending`, `active`, `suspended`, `expired`, `cancelled` | Enum `MembershipStatus` + transisi tervalidasi | [x] |
+| 7 | Histori perubahan status | `membership_status_histories` append-only | [x] |
+| 8 | Kartu member digital responsive + branding | `membership.card` dengan logo/warna/nomor/status | [x] |
+| 9 | QR identitas opaque/random | `membership_cards` token 32-byte terenkripsi + hash lookup | [x] |
+| 10 | Dashboard konsumen | `/dashboard` menampilkan semua membership + usaha staff | [x] |
+| 11 | Existing membership ditampilkan, tidak duplikat | Join idempotent + halaman join menampilkan existing | [x] |
+| 12 | Satu customer banyak tenant | Test `customer_can_join_multiple_businesses` | [x] |
+| 13 | QR hanya lookup, bukan stamp/reward | `findByIdentityCode` lookup saja; kartu menegaskan hal ini | [x] |
+| 14 | Data customer hanya terlihat tenant tempat ia member | Query scoped + `MembershipPolicy`; cross-tenant → 404 | [x] |
+| 15 | Kedaluwarsa otomatis | Command `memberku:expire-memberships` + schedule harian | [x] |
+| 16 | Dokumentasi membership | `docs/MEMBERSHIP.md`; README, ERD, DATABASE, role matrix, TECHNICAL_DECISIONS diperbarui | [x] |
+
+### Command dan hasil aktual
+
+```powershell
+php artisan migrate --force   # 4 migration Phase 04 DONE
+php artisan test              # 166 passed (503 assertions)
+vendor/bin/pint --test        # passed
+npm run build                 # built (empty chunk warning only)
+```
+
+### Catatan
+
+- `memberships.customer_id` merujuk ke `users` (akun global), bukan `customer_profiles`.
+- Token QR identitas disimpan terenkripsi (agar kartu bisa dirender ulang) dengan hash SHA-256 untuk lookup; token mentah tidak pernah masuk audit.
+- `joinByStaff` hanya mendaftarkan akun yang sudah terdaftar; tidak membuat akun baru.
+- Status `cancelled` bersifat terminal; `expired` dapat diaktifkan kembali oleh staff berwenang.
+- Fitur loyalty program, transaksi, reward, dan laporan belum dimulai (Phase 05+).

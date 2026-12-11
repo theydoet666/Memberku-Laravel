@@ -94,6 +94,20 @@ class User extends Authenticatable implements MustVerifyEmail
             ->where('status', BusinessUserStatus::Active->value);
     }
 
+    public function memberships(): HasMany
+    {
+        return $this->hasMany(Membership::class, 'customer_id');
+    }
+
+    public function membershipAt(Business|int $business): ?Membership
+    {
+        $businessId = $business instanceof Business ? $business->getKey() : $business;
+
+        return $this->memberships()
+            ->where('business_id', $businessId)
+            ->first();
+    }
+
     public function membershipFor(Business|int $business): ?BusinessUser
     {
         $businessId = $business instanceof Business ? $business->getKey() : $business;

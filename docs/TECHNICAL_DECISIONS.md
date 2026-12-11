@@ -322,3 +322,29 @@ Invite email, penerimaan undangan, CRUD staff, dan onboarding tenant belum memil
 ### Batas Phase 03
 
 Fitur customer, membership, kartu digital, loyalty, transaksi, reward, dan laporan belum dimulai; itu scope Phase 04 dan seterusnya. Membership staff yang diterima sudah aktif dan dapat membuka dashboard kosong sampai fitur operasional tersedia.
+
+---
+
+## 14. Catatan Implementasi Phase 04
+
+| Item | Keputusan / hasil |
+|---|---|
+| Referensi customer | `memberships.customer_id` → `users` (akun global), bukan `customer_profiles`; profil detail tetap di `customer_profiles` one-to-one |
+| Nomor member | Generator atomik `businesses.member_number_sequence` di-increment dalam transaksi + `lockForUpdate`; format `{prefix}-{number}` dari pengaturan tenant, unik per usaha |
+| Join idempotent | `MembershipService::join()` memeriksa `(business_id, customer_id)` di dalam transaksi; duplikat dikembalikan tanpa membuat baris/nomor baru |
+| Status membership | Enum `pending`, `active`, `suspended`, `expired`, `cancelled`; transisi tervalidasi ketat, alasan wajib untuk suspend/expire/cancel; `cancelled` terminal |
+| Histori status | `membership_status_histories` append-only (tanpa `updated_at`) |
+| Kartu & QR identitas | `membership_cards.public_code` terenkripsi (`encrypted` cast) agar bisa dirender ulang; `public_code_hash` SHA-256 unik per business untuk lookup |
+| QR lookup | `findByIdentityCode` selalu scoped ke `business_id`; kode tenant lain → tidak ditemukan; QR identitas hanya lookup, bukan stamp/reward |
+| QR generator | `bacon/bacon-qr-code` `^3.1` (render SVG server-side via `QrCodeService`) |
+| Join oleh staff | `joinByStaff` hanya untuk akun yang sudah terdaftar (email/HP exact match); tidak membuat akun baru |
+| Kedaluwarsa | Command `memberku:expire-memberships` + schedule harian `00:05` |
+| Dashboard terpadu | `/dashboard` tidak lagi me-redirect staff ke dashboard usaha; menampilkan profil, membership customer, dan usaha staff |
+| Enforcement | Policy `MembershipPolicy`; route staff memakai `business.context`; kartu customer memakai `customer_id = auth()->id()` |
+| UI | Volt: `membership.join`, `membership.index`, `membership.show`, `membership.scan`, `membership.card`; profil customer ditambahkan ke `settings.profile` |
+| Audit | `membership.joined`, `membership.status_changed`, `customer.profile_updated` |
+| Test | `MembershipServiceTest` (16), `MembershipHttpTest` (13); total suite 166 passed / 503 assertions |
+
+### Batas Phase 04
+
+Loyalty program, aturan stamp, transaksi, reward, dan laporan belum dimulai (Phase 05+). Kartu digital menampilkan identitas saja; saldo/riwayat menyusul.

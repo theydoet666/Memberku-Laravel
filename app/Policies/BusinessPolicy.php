@@ -23,6 +23,26 @@ class BusinessPolicy
         return $user->hasBusinessPermission($business, Permission::StaffManage);
     }
 
+    public function viewCustomers(User $user, Business $business): bool
+    {
+        return $user->hasBusinessPermission($business, Permission::CustomerView);
+    }
+
+    public function manageCustomers(User $user, Business $business): bool
+    {
+        return $user->hasBusinessPermission($business, Permission::CustomerManage);
+    }
+
+    public function viewMemberships(User $user, Business $business): bool
+    {
+        return $user->hasBusinessPermission($business, Permission::MembershipView);
+    }
+
+    public function manageMemberships(User $user, Business $business): bool
+    {
+        return $user->hasBusinessPermission($business, Permission::MembershipManage);
+    }
+
     public function viewAudit(User $user, Business $business): bool
     {
         return $user->hasBusinessPermission($business, Permission::AuditView);

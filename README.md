@@ -2,7 +2,7 @@
 
 Platform **Membership & Loyalty Multi-Usaha** (SaaS multi-tenant) berbasis Laravel + MySQL, dengan UI Blade/Livewire + Tailwind.
 
-> Status: **Phase 03 — Tenant & Super Admin selesai.** Onboarding usaha, pengaturan tenant, undangan staff, dan administrasi platform sudah tersedia. Fitur membership/loyalty dimulai pada Phase 04.
+> Status: **Phase 04 — Customer & Membership selesai.** Profil customer, join membership (mandiri/staff), nomor member per usaha, status + histori, kartu digital, dan QR identitas sudah tersedia. Loyalty/stamp dimulai pada Phase 05.
 
 ## Stack
 
@@ -30,6 +30,7 @@ Platform **Membership & Loyalty Multi-Usaha** (SaaS multi-tenant) berbasis Larav
 | [`docs/ENVIRONMENT_REPORT.md`](docs/ENVIRONMENT_REPORT.md) | Hasil audit environment aktual |
 | [`docs/TECHNICAL_DECISIONS.md`](docs/TECHNICAL_DECISIONS.md) | Keputusan stack, arsitektur, tenant isolation, testing |
 | [`docs/ONBOARDING.md`](docs/ONBOARDING.md) | Alur onboarding usaha, status tenant, undangan staff, area platform |
+| [`docs/MEMBERSHIP.md`](docs/MEMBERSHIP.md) | Alur customer, join membership, nomor member, status + histori, kartu & QR identitas |
 | [`docs/ROLE_PERMISSION_MATRIX.md`](docs/ROLE_PERMISSION_MATRIX.md) | Matrix role tenant/platform, permission, dan enforcement |
 | [`docs/PHASE_CHECKLIST.md`](docs/PHASE_CHECKLIST.md) | Checklist & status tiap phase |
 
@@ -80,6 +81,7 @@ Buka `http://localhost:8000`. Health check tersedia di `/up`.
 - Verifikasi email mengaktifkan akun. Login akun `blocked` ditolak dan sesi aktifnya diputus.
 - Role tenant (`owner`, `manager`, `staff`) disimpan per usaha di `business_users`; tidak ada role staff global.
 - Customer adalah akun tanpa membership staff aktif.
+- Satu customer dapat menjadi member di banyak usaha, tetapi hanya satu membership per usaha (`memberships` unique `(business_id, customer_id)`). Nomor member unik per usaha.
 - Usaha baru berstatus `pending`; owner melengkapi onboarding lalu super admin mengaktifkannya. `suspended`/`archived` diblokir total.
 - Undangan staff memakai token hash sekali pakai (7 hari) dan hanya dapat diterima akun dengan email yang dituju.
 - Konteks usaha diambil dari route `{business}` dan divalidasi ulang terhadap `business_users` aktif. Session hanya menyimpan hint `current_business_id`, bukan sumber authorization.
@@ -90,7 +92,7 @@ Buka `http://localhost:8000`. Health check tersedia di `/up`.
 
 | Method | Route | Akses |
 |---|---|---|
-| GET | `/dashboard` | Akun terverifikasi; redirect sesuai role |
+| GET | `/dashboard` | Akun terverifikasi; dashboard akun terpadu (profil, membership, usaha staff) |
 | GET | `/businesses/create` | Akun terverifikasi; daftarkan usaha baru |
 | GET | `/onboarding/{business:slug}` | Owner pada usaha `pending`/`active` |
 | GET | `/app` | Anggota aktif; masuk ke konteks usaha terakhir/pertama |
@@ -98,6 +100,11 @@ Buka `http://localhost:8000`. Health check tersedia di `/up`.
 | GET | `/app/{business:slug}/settings` | Anggota dengan `business.update` |
 | GET | `/app/{business:slug}/team` | Anggota dengan `staff.view` |
 | GET | `/app/{business:slug}/team/{businessUser}` | Anggota aktif dengan `staff.view`; resource diperiksa tenant |
+| GET | `/app/{business:slug}/members` | Anggota dengan `membership.view`; daftar + pencarian member |
+| GET | `/app/{business:slug}/members/scan` | Anggota dengan `membership.view`; lookup kode QR |
+| GET | `/app/{business:slug}/members/{membership}` | Anggota dengan `membership.view`; detail + ubah status |
+| GET | `/join/{business:slug}` | Akun terverifikasi; join membership / lihat existing |
+| GET | `/my/memberships/{membership}` | Pemilik membership; kartu member digital |
 | GET | `/invitations/{token}` | Akun yang dituju undangan staff |
 | GET | `/platform` | `super_admin` + audit `platform.admin.access` |
 | GET | `/platform/businesses` | `super_admin`; kelola status usaha |
@@ -107,6 +114,12 @@ Promosikan akun lokal menjadi super admin:
 
 ```powershell
 php artisan memberku:promote-super-admin alamat@email.test
+```
+
+Kedaluwarsaan membership otomatis dijadwalkan harian pukul 00:05 (`memberku:expire-memberships`). Jalankan manual bila perlu:
+
+```powershell
+php artisan memberku:expire-memberships
 ```
 
 Rate limit auth: login 5 percobaan/menit per email+IP, registrasi 5/menit per IP, reset password 5/menit per IP, kirim ulang verifikasi 3/menit per akun.
@@ -124,11 +137,11 @@ Test menggunakan database MySQL `memberku_test` (diatur di `phpunit.xml`) agar u
 
 ```text
 app/
-├─ Domain/            # Identity, Tenant, Audit, dll. (lihat app/Domain/README.md)
+├─ Domain/            # Identity, Tenant, Membership, Audit, dll. (lihat app/Domain/README.md)
 ├─ Http/              # controller, middleware
 ├─ Livewire/          # action/component Livewire
 ├─ Models/
-├─ Policies/          # BusinessPolicy, BusinessUserPolicy
+├─ Policies/          # BusinessPolicy, BusinessUserPolicy, MembershipPolicy
 ├─ Providers/
 resources/views/      # landing, dashboard, business, platform, auth (Volt), error pages
 routes/               # web, auth, console
@@ -142,6 +155,7 @@ docs/                 # dokumentasi produk & teknis
 - Livewire dipin ke `^3.8.3` karena starter kit v1.0.1 belum kompatibel dengan default layout Livewire 4; versi ini juga menutup CVE-2026-81887.
 - Phase 02 menambah tabel `customer_profiles`, `businesses`, `business_users`, dan `activity_logs`, serta kolom `users.phone`, `users.status`, dan `users.platform_role`.
 - Phase 03 menambah tabel `business_categories` dan `business_invitations`, kolom pengaturan nomor member/branding pada `businesses`, serta UI onboarding, tim, dan area platform. Detail alur ada di [`docs/ONBOARDING.md`](docs/ONBOARDING.md).
+- Phase 04 menambah tabel `memberships`, `membership_status_histories`, dan `membership_cards`, kolom `businesses.member_number_sequence`, serta UI join, daftar member, scan, dan kartu digital. Detail alur ada di [`docs/MEMBERSHIP.md`](docs/MEMBERSHIP.md).
 - Slug usaha unik global (termasuk soft-delete). Status usaha hanya dapat diubah super admin dan selalu diaudit.
 - Undangan staff memakai token hash SHA-256, sekali pakai, berlaku 7 hari. Role `owner` tidak dapat diundang atau dinonaktifkan.
 - Jangan commit `.env` atau kredensial. Gunakan `.env.example`.

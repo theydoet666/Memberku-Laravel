@@ -78,6 +78,15 @@
                             >Tim usaha</flux:navlist.item>
                         @endif
 
+                        @if ($currentBusiness->isActive() && $navUser->hasBusinessPermission($currentBusiness, \App\Domain\Tenant\Enums\Permission::MembershipView))
+                            <flux:navlist.item
+                                icon="identification"
+                                :href="route('business.members', $currentBusiness)"
+                                :current="request()->routeIs('business.members*')"
+                                wire:navigate
+                            >Members</flux:navlist.item>
+                        @endif
+
                         @if ($navUser->hasBusinessPermission($currentBusiness, \App\Domain\Tenant\Enums\Permission::BusinessUpdate))
                             <flux:navlist.item
                                 icon="cog-6-tooth"
