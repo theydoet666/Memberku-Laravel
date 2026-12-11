@@ -1,0 +1,59 @@
+# Database Design — MEMBERKU (MySQL 8)
+
+## 1. Konvensi
+
+- Engine: InnoDB.
+- Charset: utf8mb4 / collation `utf8mb4_0900_ai_ci` (sesuaikan bila server tidak mendukung).
+- Primary key: BIGINT UNSIGNED auto increment.
+- Waktu disimpan UTC (`DATETIME(6)`).
+- Nominal menggunakan `DECIMAL(14,2)`.
+- ID tenant dicantumkan pada tabel operasional yang perlu isolasi langsung.
+- Migration Laravel adalah sumber skema yang dieksekusi; SQL di `database/schema.sql` adalah baseline referensi.
+- Data loyalty tidak dihapus fisik.
+
+## 2. Daftar Tabel
+
+### Identity dan tenant
+- `users`: identitas login global.
+- `customer_profiles`: profil konsumen.
+- `businesses`: tenant/usaha.
+- `business_users`: relasi user ke usaha dan role.
+- `business_settings`: pengaturan tenant.
+
+### Membership
+- `memberships`: satu baris per customer per business.
+- `membership_status_histories`: histori status.
+- `membership_cards`: kartu digital dan identitas QR.
+
+### Loyalty
+- `loyalty_programs`: program stamp milik usaha.
+- `loyalty_stamp_rules`: aturan earn stamp.
+- `loyalty_wallets`: saldo per membership, program, dan cycle.
+- `stamp_ledgers`: append-only ledger.
+- `loyalty_rewards`: reward katalog.
+- `reward_redemptions`: proses penukaran.
+- `redemption_tokens`: token QR sekali pakai.
+
+### Transaksi dan operasi
+- `transactions`: transaksi usaha.
+- `transaction_items`: detail item.
+- `notifications`: notifikasi.
+- `activity_logs`: audit trail.
+- `idempotency_keys`: deduplikasi request kritis.
+
+## 3. Aturan penting
+
+1. Unique membership: `(business_id, customer_id)`.
+2. Unique member number: `(business_id, member_number)`.
+3. Wallet unique: `(business_id, membership_id, loyalty_program_id, cycle_number)`.
+4. Ledger harus memiliki delta signed dan source reference.
+5. `stamp_ledgers` tidak boleh di-update/delete oleh aplikasi setelah status posted.
+6. Semua write stamp/redemption dilakukan dalam DB transaction dengan lock.
+7. Program mode: `reset_on_reward` atau `deduct_cost`; dukungan keduanya berarti owner dapat memilih mode yang diinginkan per program/reward.
+8. Expiry: wallet/earn lot atau ledger earn menyimpan `expires_at`; job membuat ledger `expire`.
+9. Rule calculation dilakukan di backend dan snapshot rule disimpan.
+10. Hindari cascade delete untuk histori transaksi, stamp, dan redemption.
+
+## 4. SQL Baseline
+
+File `database/schema.sql` yang disertakan berisi DDL baseline. Dalam implementasi Laravel, pecah menjadi migration berurutan dan tambahkan seeders untuk role/status/demo data.

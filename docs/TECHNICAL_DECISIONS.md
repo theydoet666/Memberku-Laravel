@@ -1,0 +1,243 @@
+# Technical Decisions — MEMBERKU
+
+**Phase:** 00 — Repository & Environment Audit  
+**Tanggal:** 11 Desember 2026  
+**Status:** Disepakati untuk Phase 01  
+**Referensi:** `PRD.md`, `AGENT.md`, `docs/DATABASE.md`, `docs/ERD.md`, `docs/ROADMAP.md`, `docs/ENVIRONMENT_REPORT.md`
+
+---
+
+## 1. Keputusan Stack
+
+| Area | Keputusan | Alasan |
+|---|---|---|
+| Framework | **Laravel 12.77.x** | Stabil, mendukung PHP 8.3, dan merupakan satu-satunya baseline yang didukung starter kit Livewire resmi (`^12.0`). Laravel 13 belum didukung starter kit. |
+| PHP | **8.3.33** (environment saat ini) | Memenuhi `laravel/framework ^8.2`; jangan upgrade PHP tanpa kebutuhan. |
+| UI/Auth starter | **`laravel/livewire-starter-kit` v1.0.1** | Resmi, Blade + Livewire + Tailwind + Flux free, sesuai PRD/AGENT. |
+| Komponen UI | **Flux UI free tier** | Tidak ada lisensi Pro; hindari komponen Pro. |
+| CSS | Tailwind (versi bawaan starter kit) | Mobile-first, utility-first. |
+| Test runner | **PHPUnit 11** (bawaan starter kit) | Konsisten, minim dependency tambahan. Pest tidak dipakai. |
+| Formatter | **Laravel Pint** | Standar AGENT. |
+| Database | **MySQL 8.4.3**, InnoDB, `utf8mb4_0900_ai_ci` | Server tersedia dan memenuhi minimum 8.0. |
+| Timezone | Simpan **UTC**, tampilkan sesuai timezone business | Sesuai PRD Business Rule 13. |
+| Currency | ISO 4217, default **IDR**, kolom `DECIMAL(14,2)` | Sesuai PRD/DATABASE. |
+| Queue/cache/session | Driver **database** | MVP lokal tanpa Redis; Redis dapat ditambahkan di production. |
+| Mail | **log** driver untuk lokal | Tidak mengirim email nyata; notifikasi email via queue di phase terkait. |
+| Storage | Disk `local` + `public` untuk logo/branding | Validasi tipe/ukuran wajib. |
+
+### Mengapa bukan Laravel 13
+
+Laravel 13.46.0 memang stabil dan kompatibel dengan PHP 8.3, tetapi `laravel/livewire-starter-kit` v1.0.1 masih mengunci `laravel/framework ^12.0`. Memakai Laravel 13 berarti merakit ulang auth/UI manual di luar starter kit resmi — bertentangan dengan AGENT ("gunakan starter kit resmi", "jangan upgrade major tanpa persetujuan"). Upgrade ke Laravel 13 ditunda sampai starter kit resmi mendukung.
+
+---
+
+## 2. Struktur Modular Monolith
+
+```text
+app/
+├─ Domain/
+│  ├─ Identity/          # users, customer_profiles, auth support
+│  ├─ Platform/          # super admin, kategori, audit platform
+│  ├─ Tenant/            # businesses, business_users, settings
+│  ├─ Membership/        # memberships, status history, cards
+│  ├─ Loyalty/           # programs, rules, wallets, ledger, expiry
+│  ├─ Transactions/      # transactions, items, stamp engine
+│  ├─ Rewards/           # rewards, redemptions, QR tokens
+│  ├─ Notifications/     # in-app/email notifications
+│  ├─ Reporting/         # laporan & export
+│  └─ Audit/             # activity_logs, audit viewer
+├─ Http/
+│  ├─ Controllers/       # tipis: authorize → validate → action → response
+│  ├─ Requests/          # Form Request per use case
+│  ├─ Middleware/        # ResolveBusinessContext, EnsureBusinessActive, platform admin
+│  └─ Policies/
+├─ Actions/              # satu use case = satu Action (atau per-domain Actions/)
+├─ Services/             # kalkulasi lintas action (StampRuleEvaluator, MemberNumberGenerator)
+├─ Events/ + Listeners/
+├─ Jobs/
+└─ Models/               # atau per-domain Models, dipilih konsisten di Phase 01
+```
+
+Aturan:
+
+- Controller/Livewire component **tidak** memuat business logic.
+- Setiap use case kritis dibungkus `DB::transaction` di Action/Service.
+- Event/Listener dipakai untuk notifikasi setelah commit (`DB::afterCommit` / `ShouldDispatchAfterCommit`).
+- Job membawa `business_id`; selalu validasi ulang tenant saat dijalankan.
+
+---
+
+## 3. Strategi Tenant Isolation
+
+**Prinsip:** tenant context berasal dari route/session yang tervalidasi, bukan dari input client.
+
+1. **Routing**
+   - Area staff/owner: `/b/{business:slug}/...` dengan middleware `ResolveBusinessContext`.
+   - Area platform: `/platform/...` dengan middleware `platform.admin` (hanya `super_admin`).
+   - Area customer: route customer-scoped berdasarkan `auth()->user()` + `customer_profile`.
+
+2. **`ResolveBusinessContext` middleware**
+   - Ambil `business` dari route binding slug.
+   - Pastikan user terautentikasi dan memiliki baris `business_users` dengan status aktif untuk business tersebut.
+   - Simpan context pada container (`TenantContext` singleton): `business_id`, `business`, role/permission.
+   - Tolak dengan 403/404 bila tidak berhak (jangan membocorkan keberadaan tenant lain).
+   - Business berstatus `suspended`/`archived` memblokir operasi tulis staff; akses baca dibatasi kebijakan.
+
+3. **Form Request**
+   - `authorize()` memanggil Policy dengan `TenantContext`.
+   - `business_id` dari payload **diabaikan/ditolak**; nilai diambil dari context.
+   - `stamp_amount`, `price`, `reward_cost`, `status` final tidak pernah dipercaya dari client.
+
+4. **Query scoping**
+   - Gunakan `scopeForBusiness()`/repository yang mewajibkan `business_id` dari context.
+   - Tidak memakai global scope yang mudah di-bypass pada MVP; bila nanti dipakai, bypass harus eksplisit + terdokumentasi (`withoutGlobalScopes` hanya di super admin/command).
+   - Route model binding untuk resource tenant memakai scoped binding (`->scopeBindings()` atau `where('business_id', ...)`).
+
+5. **Policies**
+   - Satu Policy per resource: `BusinessPolicy`, `MembershipPolicy`, `LoyaltyProgramPolicy`, `TransactionPolicy`, `RewardPolicy`, `RedemptionPolicy`, `ReportPolicy`.
+   - Permission granular per role tenant: `owner`, `manager`, `staff` (matriks final di Phase 02: `docs/ROLE_PERMISSION_MATRIX.md`).
+
+6. **Super Admin**
+   - Jalur terpisah, middleware eksplisit, akses lintas tenant tercatat di `activity_logs`.
+   - Tidak memakai context tenant staff.
+
+7. **Background jobs**
+   - Serialisasi `business_id` + ID resource; resolve ulang; verifikasi resource milik tenant tersebut.
+   - Command reconciliation/expiry juga wajib iterasi per tenant.
+
+---
+
+## 4. Stamp, Wallet, dan Ledger
+
+| Keputusan | Detail |
+|---|---|
+| Sumber perhitungan | Server-side `StampRuleEvaluator`; client hanya mengirim data transaksi |
+| Snapshot | Simpan snapshot rule/program (versi + konfigurasi) pada transaksi/ledger |
+| Wallet | Unique `(business_id, membership_id, loyalty_program_id, cycle_number)`; saldo ringkasan untuk performa |
+| Ledger | Append-only: `earn`, `redeem`, `expire`, `adjustment`, `reversal`; delta signed |
+| Immutability | Cegah `update`/`delete` pada `stamp_ledgers` lewat guard model; koreksi via reversal |
+| Locking | `lockForUpdate()` pada wallet, stok reward, dan token; semua dalam `DB::transaction` |
+| Balance | Tidak boleh negatif; reversal yang melebihi saldo masuk exception `pending_clawback` |
+| Idempotency | Tabel `idempotency_keys` unik per `(business_id, scope, key)` + hash payload; simpan referensi hasil |
+| Double earn | Unique source reference (mis. `(transaction_id, type)`) + idempotency |
+| Expiry | Config per program; ledger earn menyimpan `expires_at`; job idempotent membuat ledger `expire` |
+
+**Open design (Phase 05/06):** Baseline `docs/database_schema.sql` menyimpan `expires_at` pada ledger `earn`, tetapi belum menyimpan sisa stamp per lot. Untuk `deduct_cost` + expiry yang akurat, diperlukan tabel konsumsi lot (`stamp_lot_consumptions`) atau kolom `remaining_stamps` pada ledger earn. Skema final akan diajukan sebelum Phase 06 — tidak dikarang di Phase 00.
+
+**Mode program:** `reset_on_reward` **atau** `deduct_cost`, dipilih eksplisit per program/reward. Satu redemption tidak menjalankan keduanya.
+
+### 4.1 Review baseline `docs/database_schema.sql`
+
+Baseline 413 baris sudah mencakup seluruh tabel pada `DATABASE.md` + `ERD.md`. Temuan yang harus ditangani saat migration:
+
+| Temuan | Rencana |
+|---|---|
+| FK hanya menjamin keberadaan row, bukan konsistensi `business_id` | Validasi tenant-aware di Action/Service + test; pertimbangkan unique `(business_id, id)` dan composite FK di migration |
+| `stamp_ledgers` unique `(business_id, idempotency_key)` tetapi NULL boleh berulang | Wajibkan idempotency key untuk earn/reversal di application layer; tambah unique source reference yang tegas |
+| Tidak ada CHECK saldo wallet ≥ 0 | Tambah `CHECK (balance_stamps >= 0)` di migration (MySQL 8 mendukung) + test |
+| `businesses.category` VARCHAR tanpa tabel kategori | Keputusan Phase 03: tabel `business_categories` + FK atau enum terkontrol |
+| `business_users.status=invited` tanpa token undangan | Phase 03: signed URL atau tabel `business_invitations` dengan expiry |
+| `reset_on_reward` | Tutup wallet cycle lama, buat cycle baru; mode tersimpan di redemption |
+| Tabel standar Laravel (`sessions`, `cache`, `jobs`, `failed_jobs`, `password_reset_tokens`) belum ada | Dibuat oleh migration bawaan starter kit Phase 01 |
+| `notifications` adalah tabel kustom | Gunakan model/relasi kustom, bukan `Notifiable` default tanpa penyesuaian |
+| `activity_logs` tanpa `updated_at` | Sesuai sifat append-only; jangan update row audit |
+
+---
+
+## 5. Reward & QR Redemption
+
+- Token QR redemption: `random_bytes(32)` → encoded URL-safe; **disimpan sebagai SHA-256 hash**; token mentah hanya ditampilkan sekali ke customer.
+- `redemption_tokens`: unik `token_hash`, expiry pendek (default 2 menit), `consumed_at`, terikat `business_id`, `membership_id`, `reward_id`, `redemption_id`.
+- QR member (identitas) **berbeda** dari QR redemption; hanya untuk lookup, tidak memberi stamp/reward.
+- Alur: request → scan (staff tenant berwenang) → **konfirmasi** → post redemption + ledger atomik.
+- Rate limit endpoint QR; token tidak pernah masuk log/audit payload.
+- Stok dan saldo dikunci saat konfirmasi; double submit idempotent; cancel membuat reversal + restore stok sesuai kebijakan.
+
+---
+
+## 6. Strategi Testing
+
+- **PHPUnit 11** + `RefreshDatabase`.
+- Test DB: **MySQL `memberku_test`** (bukan SQLite) agar unique composite, FK, check constraint, dan `lockForUpdate` teruji realistis.
+- Test suite berlapis:
+  1. Unit — `StampRuleEvaluator`, kalkulasi nominal/rounding/cap/stacking, expiry.
+  2. Feature — route, Form Request, Policy, tenant context, auth flow.
+  3. Security/IDOR — matriks cross-tenant untuk membership, transaksi, reward, ledger, redemption, staff, laporan.
+  4. Integrity — double submit, concurrent redemption, reversal, no negative balance, ledger immutability.
+- Concurrency test dijalankan dengan koneksi/process terpisah; batasan Windows didokumentasikan.
+- CI: workflow GitHub Actions disiapkan bila remote tersedia; job: `pint --test`, `php artisan test`.
+
+---
+
+## 7. Bootstrap Phase 01 (rencana teknis)
+
+Workspace sudah berisi dokumen, sehingga starter kit tidak bisa di-`create-project` langsung ke root.
+
+1. `composer create-project laravel/livewire-starter-kit <temp-dir>` di luar workspace.
+2. Salin isi project ke root **tanpa menimpa** `PRD.md`, `AGENT.md`, `README.md`, `docs/`, `.gitignore` (gabungkan aturan).
+3. Salin `docs/database_schema.sql` → `database/schema.sql` sebagai artefak referensi; **jangan** dieksekusi langsung. Migration Laravel tetap sumber eksekusi.
+4. Buat database `memberku` + `memberku_test`, user MySQL aplikasi (least privilege, hanya lokal).
+5. `.env.example` (placeholder, tanpa secret):
+
+```dotenv
+APP_NAME=MEMBERKU
+APP_ENV=local
+APP_TIMEZONE=UTC
+APP_LOCALE=id
+APP_FALLBACK_LOCALE=en
+DB_CONNECTION=mysql
+DB_HOST=127.0.0.1
+DB_PORT=3306
+DB_DATABASE=memberku
+DB_USERNAME=memberku
+DB_PASSWORD=
+SESSION_DRIVER=database
+QUEUE_CONNECTION=database
+CACHE_STORE=database
+MAIL_MAILER=log
+FILESYSTEM_DISK=local
+```
+
+6. Paksa session MySQL `+00:00` melalui `config/database.php` (`'timezone' => '+00:00'`).
+7. `php artisan migrate`, health check `/up`, landing page, error pages 403/404/500.
+8. Pint, test smoke, README instalasi, CI opsional.
+
+---
+
+## 8. Keputusan Operasional
+
+| Topik | Keputusan |
+|---|---|
+| Logging | Struktur default Laravel; jangan log password/token/OTP/PII berlebihan |
+| Backup | Di luar MVP lokal; runbook disiapkan Phase 10/11 |
+| Scheduler | `php artisan schedule:work` untuk lokal; expiry & notifikasi via scheduler |
+| Queue | `database`; worker lokal `php artisan queue:work` |
+| File upload | Validasi MIME + ukuran; simpan di `storage/app/public`, bukan `public/` langsung |
+| Migrasi | Migration Laravel sumber kebenaran; `database/schema.sql` (bila tersedia) hanya referensi |
+| Penghapusan data | Tidak ada delete fisik untuk transaksi/ledger/redemption; gunakan status/soft delete terbatas |
+
+---
+
+## 9. Risiko
+
+| Risiko | Dampak | Mitigasi |
+|---|---|---|
+| Baseline schema tidak memakai composite tenant FK | Row tenant lain bisa dirujuk via ID | Validasi tenant-aware di service + IDOR test; pertimbangkan composite FK |
+| Expiry per lot belum terwakili penuh | Saldo expiry bisa salah setelah deduct | Desain lot consumption sebelum Phase 06 |
+| Starter kit memakai Volt | Campuran gaya komponen | Area bisnis memakai class-based Livewire; halaman auth boleh tetap Volt |
+| Windows + concurrency test | Test row lock tidak selalu deterministik | Gunakan MySQL, proses terpisah; dokumentasikan batasan |
+| Disk 10.4 GB | Build gagal | Bersihkan cache, pantau ukuran `vendor`/`node_modules` |
+| Flux free tier terbatas | UI tidak bisa memakai komponen Pro | Desain ulang dengan komponen free/Tailwind |
+| Service MySQL ganda | Konflik port | Jangan start Windows service `mysql` |
+
+---
+
+## 10. Checklist Keputusan Phase 00
+
+- [x] Versi runtime dan database terverifikasi
+- [x] Framework dan starter kit dipilih serta kompatibel
+- [x] Test runner ditetapkan (PHPUnit)
+- [x] Strategi tenant isolation terdokumentasi
+- [x] Strategi ledger/idempotency/QR terdokumentasi
+- [x] Gap & blocker tercatat
+- [x] `database_schema.sql` ditemukan di `docs/` dan direview (413 baris)

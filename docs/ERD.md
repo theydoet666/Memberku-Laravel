@@ -1,0 +1,43 @@
+# ERD — MEMBERKU
+
+```mermaid
+erDiagram
+    USERS ||--o| CUSTOMER_PROFILES : owns
+    USERS ||--o{ BUSINESS_USERS : assigned
+    BUSINESSES ||--o{ BUSINESS_USERS : has
+    BUSINESSES ||--|| BUSINESS_SETTINGS : configures
+    BUSINESSES ||--o{ MEMBERSHIPS : owns
+    CUSTOMER_PROFILES ||--o{ MEMBERSHIPS : joins
+    MEMBERSHIPS ||--o{ MEMBERSHIP_STATUS_HISTORIES : changes
+    MEMBERSHIPS ||--o| MEMBERSHIP_CARDS : has
+    BUSINESSES ||--o{ LOYALTY_PROGRAMS : creates
+    LOYALTY_PROGRAMS ||--o{ LOYALTY_STAMP_RULES : defines
+    MEMBERSHIPS ||--o{ LOYALTY_WALLETS : has
+    LOYALTY_PROGRAMS ||--o{ LOYALTY_WALLETS : tracks
+    LOYALTY_WALLETS ||--o{ STAMP_LEDGERS : records
+    BUSINESSES ||--o{ TRANSACTIONS : records
+    MEMBERSHIPS ||--o{ TRANSACTIONS : makes
+    TRANSACTIONS ||--o{ TRANSACTION_ITEMS : contains
+    TRANSACTIONS ||--o{ STAMP_LEDGERS : earns
+    LOYALTY_PROGRAMS ||--o{ LOYALTY_REWARDS : offers
+    MEMBERSHIPS ||--o{ REWARD_REDEMPTIONS : redeems
+    LOYALTY_REWARDS ||--o{ REWARD_REDEMPTIONS : selected
+    REWARD_REDEMPTIONS ||--o| REDEMPTION_TOKENS : validates
+    MEMBERSHIPS ||--o{ NOTIFICATIONS : receives
+    USERS ||--o{ ACTIVITY_LOGS : performs
+    BUSINESSES ||--o{ ACTIVITY_LOGS : scopes
+```
+
+## Penjelasan relasi inti
+
+- `users` adalah akun global.
+- `customer_profiles` menyimpan data konsumen yang terhubung ke akun.
+- `businesses` adalah tenant.
+- `business_users` menentukan akses owner/manager/staff per tenant.
+- `memberships` menghubungkan customer dengan usaha; satu customer hanya satu membership per usaha.
+- `loyalty_programs` dan `loyalty_stamp_rules` menentukan aturan stamp tiap usaha.
+- `loyalty_wallets` memisahkan saldo berdasarkan membership, program, dan cycle.
+- `stamp_ledgers` adalah catatan mutasi yang menjadi sumber audit.
+- `transactions` adalah sumber earn stamp.
+- `loyalty_rewards` adalah katalog hadiah.
+- `reward_redemptions` dan `redemption_tokens` mengelola penukaran staff/QR.
