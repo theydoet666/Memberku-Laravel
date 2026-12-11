@@ -1,11 +1,14 @@
 <?php
 
+use Illuminate\Auth\Events\Lockout;
 use Illuminate\Auth\Events\PasswordReset;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Password;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Session;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rules;
+use Illuminate\Validation\ValidationException;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Locked;
 use Livewire\Volt\Component;
@@ -32,6 +35,8 @@ new #[Layout('components.layouts.auth')] class extends Component {
      */
     public function resetPassword(): void
     {
+        $this->ensureIsNotRateLimited();
+
         $this->validate([
             'token' => ['required'],
             'email' => ['required', 'string', 'email'],
@@ -65,6 +70,25 @@ new #[Layout('components.layouts.auth')] class extends Component {
         Session::flash('status', __($status));
 
         $this->redirectRoute('login', navigate: true);
+    }
+
+    protected function ensureIsNotRateLimited(): void
+    {
+        $key = 'password-reset-submit|'.Str::lower($this->email).'|'.request()->ip();
+
+        if (! RateLimiter::tooManyAttempts($key, 5)) {
+            RateLimiter::hit($key, 60);
+
+            return;
+        }
+
+        event(new Lockout(request()));
+
+        $seconds = RateLimiter::availableIn($key);
+
+        throw ValidationException::withMessages([
+            'email' => 'Terlalu banyak percobaan reset password. Coba lagi dalam '.$seconds.' detik.',
+        ]);
     }
 }; ?>
 

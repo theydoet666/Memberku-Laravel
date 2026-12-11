@@ -11,21 +11,42 @@
                 <x-app-logo class="size-8" href="#"></x-app-logo>
             </a>
 
+            @php($activeBusinesses = auth()->user()->activeBusinesses()->orderBy('name')->get())
+
             <flux:navlist variant="outline">
-                <flux:navlist.group heading="Platform" class="grid">
-                    <flux:navlist.item icon="home" :href="route('dashboard')" :current="request()->routeIs('dashboard')" wire:navigate>Dashboard</flux:navlist.item>
+                <flux:navlist.group heading="Akun" class="grid">
+                    <flux:navlist.item icon="home" :href="route('dashboard')" :current="request()->routeIs('dashboard')" wire:navigate>Akun saya</flux:navlist.item>
                 </flux:navlist.group>
+
+                @if ($activeBusinesses->isNotEmpty())
+                    <flux:navlist.group heading="Usaha saya" class="grid">
+                        @foreach ($activeBusinesses as $business)
+                            <flux:navlist.item
+                                icon="building-storefront"
+                                :href="route('business.dashboard', $business)"
+                                :current="request()->route('business')?->is($business)"
+                                wire:navigate
+                            >
+                                {{ $business->name }}
+                            </flux:navlist.item>
+                        @endforeach
+                    </flux:navlist.group>
+                @endif
+
+                @if (auth()->user()->isSuperAdmin())
+                    <flux:navlist.group heading="Platform" class="grid">
+                        <flux:navlist.item icon="shield-check" :href="route('platform.dashboard')" :current="request()->routeIs('platform.dashboard')" wire:navigate>
+                            Super Admin
+                        </flux:navlist.item>
+                    </flux:navlist.group>
+                @endif
             </flux:navlist>
 
             <flux:spacer />
 
             <flux:navlist variant="outline">
-                <flux:navlist.item icon="folder-git-2" href="https://github.com/laravel/livewire-starter-kit" target="_blank">
-                    Repository
-                </flux:navlist.item>
-
-                <flux:navlist.item icon="book-open-text" href="https://laravel.com/docs/starter-kits" target="_blank">
-                    Documentation
+                <flux:navlist.item icon="cog-6-tooth" :href="route('settings.profile')" :current="request()->routeIs('settings.*')" wire:navigate>
+                    Pengaturan
                 </flux:navlist.item>
             </flux:navlist>
 

@@ -1,8 +1,11 @@
 <?php
 
 use App\Livewire\Actions\Logout;
+use Illuminate\Auth\Events\Lockout;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Session;
+use Illuminate\Validation\ValidationException;
 use Livewire\Attributes\Layout;
 use Livewire\Volt\Component;
 
@@ -12,6 +15,8 @@ new #[Layout('components.layouts.auth')] class extends Component {
      */
     public function sendVerification(): void
     {
+        $this->ensureIsNotRateLimited();
+
         if (Auth::user()->hasVerifiedEmail()) {
             $this->redirectIntended(default: route('dashboard', absolute: false), navigate: true);
 
@@ -32,6 +37,25 @@ new #[Layout('components.layouts.auth')] class extends Component {
 
         $this->redirect('/', navigate: true);
     }
+
+    protected function ensureIsNotRateLimited(): void
+    {
+        $key = 'verification-resend|'.Auth::id();
+
+        if (! RateLimiter::tooManyAttempts($key, 3)) {
+            RateLimiter::hit($key, 60);
+
+            return;
+        }
+
+        event(new Lockout(request()));
+
+        $seconds = RateLimiter::availableIn($key);
+
+        throw ValidationException::withMessages([
+            'email' => 'Terlalu banyak permintaan verifikasi. Coba lagi dalam '.$seconds.' detik.',
+        ]);
+    }
 }; ?>
 
 <div class="mt-4 flex flex-col gap-6">
@@ -44,6 +68,12 @@ new #[Layout('components.layouts.auth')] class extends Component {
             {{ __('A new verification link has been sent to the email address you provided during registration.') }}
         </div>
     @endif
+
+    @error('email')
+        <div class="text-center text-sm font-medium text-red-600">
+            {{ $message }}
+        </div>
+    @enderror
 
     <div class="flex flex-col items-center justify-between space-y-3">
         <flux:button wire:click="sendVerification" variant="primary" class="w-full">

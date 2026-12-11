@@ -1,6 +1,9 @@
 <?php
 
+use Illuminate\Auth\Events\Lockout;
 use Illuminate\Support\Facades\Password;
+use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Validation\ValidationException;
 use Livewire\Attributes\Layout;
 use Livewire\Volt\Component;
 
@@ -12,6 +15,8 @@ new #[Layout('components.layouts.auth')] class extends Component {
      */
     public function sendPasswordResetLink(): void
     {
+        $this->ensureIsNotRateLimited();
+
         $this->validate([
             'email' => ['required', 'string', 'email'],
         ]);
@@ -19,6 +24,25 @@ new #[Layout('components.layouts.auth')] class extends Component {
         Password::sendResetLink($this->only('email'));
 
         session()->flash('status', __('A reset link will be sent if the account exists.'));
+    }
+
+    protected function ensureIsNotRateLimited(): void
+    {
+        $key = 'password-reset|'.request()->ip();
+
+        if (! RateLimiter::tooManyAttempts($key, 5)) {
+            RateLimiter::hit($key, 60);
+
+            return;
+        }
+
+        event(new Lockout(request()));
+
+        $seconds = RateLimiter::availableIn($key);
+
+        throw ValidationException::withMessages([
+            'email' => 'Terlalu banyak permintaan reset password. Coba lagi dalam '.$seconds.' detik.',
+        ]);
     }
 }; ?>
 

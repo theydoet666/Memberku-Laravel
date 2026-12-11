@@ -2,7 +2,7 @@
 
 Platform **Membership & Loyalty Multi-Usaha** (SaaS multi-tenant) berbasis Laravel + MySQL, dengan UI Blade/Livewire + Tailwind.
 
-> Status: **Phase 01 — Project Foundation selesai.** Fitur membership/loyalty belum diimplementasikan; dimulai pada Phase 02.
+> Status: **Phase 02 — Identity, Authentication & Authorization selesai.** Fitur membership/loyalty belum diimplementasikan; dimulai pada Phase 04 setelah tenant onboarding Phase 03.
 
 ## Stack
 
@@ -29,6 +29,7 @@ Platform **Membership & Loyalty Multi-Usaha** (SaaS multi-tenant) berbasis Larav
 | [`docs/PROMPTS_OPENCODE.md`](docs/PROMPTS_OPENCODE.md) | Prompt kerja per phase |
 | [`docs/ENVIRONMENT_REPORT.md`](docs/ENVIRONMENT_REPORT.md) | Hasil audit environment aktual |
 | [`docs/TECHNICAL_DECISIONS.md`](docs/TECHNICAL_DECISIONS.md) | Keputusan stack, arsitektur, tenant isolation, testing |
+| [`docs/ROLE_PERMISSION_MATRIX.md`](docs/ROLE_PERMISSION_MATRIX.md) | Matrix role tenant/platform, permission, dan enforcement |
 | [`docs/PHASE_CHECKLIST.md`](docs/PHASE_CHECKLIST.md) | Checklist & status tiap phase |
 
 ## Prasyarat
@@ -72,6 +73,34 @@ php artisan serve
 
 Buka `http://localhost:8000`. Health check tersedia di `/up`.
 
+## Akun, role, dan konteks usaha
+
+- Registrasi membuat akun global + `customer_profiles`, dengan status awal `pending` sampai email diverifikasi.
+- Verifikasi email mengaktifkan akun. Login akun `blocked` ditolak dan sesi aktifnya diputus.
+- Role tenant (`owner`, `manager`, `staff`) disimpan per usaha di `business_users`; tidak ada role staff global.
+- Customer adalah akun tanpa membership staff aktif.
+- Konteks usaha diambil dari route `{business}` dan divalidasi ulang terhadap `business_users` aktif. Session hanya menyimpan hint `current_business_id`, bukan sumber authorization.
+- Super admin memakai role platform terpisah (`users.platform_role`) dan route `/platform`, bukan role tenant.
+- Matrix lengkap: [`docs/ROLE_PERMISSION_MATRIX.md`](docs/ROLE_PERMISSION_MATRIX.md).
+
+### Route utama
+
+| Method | Route | Akses |
+|---|---|---|
+| GET | `/dashboard` | Akun terverifikasi; redirect sesuai role |
+| GET | `/app` | Anggota aktif; masuk ke konteks usaha terakhir/pertama |
+| GET | `/app/{business:slug}` | Anggota aktif usaha tersebut |
+| GET | `/app/{business:slug}/team/{businessUser}` | Anggota aktif dengan `staff.view`; resource diperiksa tenant |
+| GET | `/platform` | `super_admin` + audit `platform.admin.access` |
+
+Promosikan akun lokal menjadi super admin:
+
+```powershell
+php artisan memberku:promote-super-admin alamat@email.test
+```
+
+Rate limit auth: login 5 percobaan/menit per email+IP, registrasi 5/menit per IP, reset password 5/menit per IP, kirim ulang verifikasi 3/menit per akun.
+
 ## Test dan format
 
 ```powershell
@@ -85,14 +114,15 @@ Test menggunakan database MySQL `memberku_test` (diatur di `phpunit.xml`) agar u
 
 ```text
 app/
-├─ Domain/            # batas domain modular monolith (lihat app/Domain/README.md)
-├─ Http/              # controller, request, middleware
+├─ Domain/            # Identity, Tenant, Audit, dll. (lihat app/Domain/README.md)
+├─ Http/              # controller, middleware
 ├─ Livewire/          # action/component Livewire
 ├─ Models/
+├─ Policies/          # BusinessPolicy, BusinessUserPolicy
 ├─ Providers/
-resources/views/      # landing, dashboard, auth (Volt), error pages
+resources/views/      # landing, dashboard, business, platform, auth (Volt), error pages
 routes/               # web, auth, console
-tests/Feature|Unit/   # PHPUnit
+tests/Feature|Unit/   # PHPUnit; tests/Concerns berisi helper tenant
 docs/                 # dokumentasi produk & teknis
 ```
 
@@ -100,6 +130,8 @@ docs/                 # dokumentasi produk & teknis
 
 - `docs/database_schema.sql` adalah baseline DDL MySQL 8 (referensi). Migration Laravel tetap sumber skema yang dieksekusi; baseline memerlukan review (composite tenant FK, CHECK saldo, lot expiry) seperti tercatat di `docs/TECHNICAL_DECISIONS.md`.
 - Livewire dipin ke `^3.8.3` karena starter kit v1.0.1 belum kompatibel dengan default layout Livewire 4; versi ini juga menutup CVE-2026-81887.
+- Phase 02 menambah tabel `customer_profiles`, `businesses`, `business_users`, dan `activity_logs`, serta kolom `users.phone`, `users.status`, dan `users.platform_role`.
+- Service `BusinessUserService` sudah memiliki invite/change role/deactivate + audit; UI invite dan onboarding tenant dikerjakan pada Phase 03.
 - Jangan commit `.env` atau kredensial. Gunakan `.env.example`.
 - Jangan menjalankan `migrate:fresh`, `db:wipe`, atau operasi destruktif lain tanpa persetujuan.
 - Service Windows `mysql` di environment ini berstatus *Stopped* meskipun server Laragon berjalan. Jangan `Start-Service mysql`; akan berpotensi bentrok port.

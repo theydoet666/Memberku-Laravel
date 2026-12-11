@@ -1,6 +1,6 @@
-# Technical Decisions — MEMBERKU
+# Technical Decisions â€” MEMBERKU
 
-**Phase:** 00 — Repository & Environment Audit  
+**Phase:** 00 â€” Repository & Environment Audit  
 **Tanggal:** 11 Desember 2026  
 **Status:** Disepakati untuk Phase 01  
 **Referensi:** `PRD.md`, `AGENT.md`, `docs/DATABASE.md`, `docs/ERD.md`, `docs/ROADMAP.md`, `docs/ENVIRONMENT_REPORT.md`
@@ -27,7 +27,7 @@
 
 ### Mengapa bukan Laravel 13
 
-Laravel 13.46.0 memang stabil dan kompatibel dengan PHP 8.3, tetapi `laravel/livewire-starter-kit` v1.0.1 masih mengunci `laravel/framework ^12.0`. Memakai Laravel 13 berarti merakit ulang auth/UI manual di luar starter kit resmi — bertentangan dengan AGENT ("gunakan starter kit resmi", "jangan upgrade major tanpa persetujuan"). Upgrade ke Laravel 13 ditunda sampai starter kit resmi mendukung.
+Laravel 13.46.0 memang stabil dan kompatibel dengan PHP 8.3, tetapi `laravel/livewire-starter-kit` v1.0.1 masih mengunci `laravel/framework ^12.0`. Memakai Laravel 13 berarti merakit ulang auth/UI manual di luar starter kit resmi â€” bertentangan dengan AGENT ("gunakan starter kit resmi", "jangan upgrade major tanpa persetujuan"). Upgrade ke Laravel 13 ditunda sampai starter kit resmi mendukung.
 
 ---
 
@@ -35,27 +35,27 @@ Laravel 13.46.0 memang stabil dan kompatibel dengan PHP 8.3, tetapi `laravel/liv
 
 ```text
 app/
-├─ Domain/
-│  ├─ Identity/          # users, customer_profiles, auth support
-│  ├─ Platform/          # super admin, kategori, audit platform
-│  ├─ Tenant/            # businesses, business_users, settings
-│  ├─ Membership/        # memberships, status history, cards
-│  ├─ Loyalty/           # programs, rules, wallets, ledger, expiry
-│  ├─ Transactions/      # transactions, items, stamp engine
-│  ├─ Rewards/           # rewards, redemptions, QR tokens
-│  ├─ Notifications/     # in-app/email notifications
-│  ├─ Reporting/         # laporan & export
-│  └─ Audit/             # activity_logs, audit viewer
-├─ Http/
-│  ├─ Controllers/       # tipis: authorize → validate → action → response
-│  ├─ Requests/          # Form Request per use case
-│  ├─ Middleware/        # ResolveBusinessContext, EnsureBusinessActive, platform admin
-│  └─ Policies/
-├─ Actions/              # satu use case = satu Action (atau per-domain Actions/)
-├─ Services/             # kalkulasi lintas action (StampRuleEvaluator, MemberNumberGenerator)
-├─ Events/ + Listeners/
-├─ Jobs/
-└─ Models/               # atau per-domain Models, dipilih konsisten di Phase 01
+â”œâ”€ Domain/
+â”‚  â”œâ”€ Identity/          # users, customer_profiles, auth support
+â”‚  â”œâ”€ Platform/          # super admin, kategori, audit platform
+â”‚  â”œâ”€ Tenant/            # businesses, business_users, settings
+â”‚  â”œâ”€ Membership/        # memberships, status history, cards
+â”‚  â”œâ”€ Loyalty/           # programs, rules, wallets, ledger, expiry
+â”‚  â”œâ”€ Transactions/      # transactions, items, stamp engine
+â”‚  â”œâ”€ Rewards/           # rewards, redemptions, QR tokens
+â”‚  â”œâ”€ Notifications/     # in-app/email notifications
+â”‚  â”œâ”€ Reporting/         # laporan & export
+â”‚  â””â”€ Audit/             # activity_logs, audit viewer
+â”œâ”€ Http/
+â”‚  â”œâ”€ Controllers/       # tipis: authorize â†’ validate â†’ action â†’ response
+â”‚  â”œâ”€ Requests/          # Form Request per use case
+â”‚  â”œâ”€ Middleware/        # ResolveBusinessContext, EnsureBusinessActive, platform admin
+â”‚  â””â”€ Policies/
+â”œâ”€ Actions/              # satu use case = satu Action (atau per-domain Actions/)
+â”œâ”€ Services/             # kalkulasi lintas action (StampRuleEvaluator, MemberNumberGenerator)
+â”œâ”€ Events/ + Listeners/
+â”œâ”€ Jobs/
+â””â”€ Models/               # atau per-domain Models, dipilih konsisten di Phase 01
 ```
 
 Aturan:
@@ -122,7 +122,7 @@ Aturan:
 | Double earn | Unique source reference (mis. `(transaction_id, type)`) + idempotency |
 | Expiry | Config per program; ledger earn menyimpan `expires_at`; job idempotent membuat ledger `expire` |
 
-**Open design (Phase 05/06):** Baseline `docs/database_schema.sql` menyimpan `expires_at` pada ledger `earn`, tetapi belum menyimpan sisa stamp per lot. Untuk `deduct_cost` + expiry yang akurat, diperlukan tabel konsumsi lot (`stamp_lot_consumptions`) atau kolom `remaining_stamps` pada ledger earn. Skema final akan diajukan sebelum Phase 06 — tidak dikarang di Phase 00.
+**Open design (Phase 05/06):** Baseline `docs/database_schema.sql` menyimpan `expires_at` pada ledger `earn`, tetapi belum menyimpan sisa stamp per lot. Untuk `deduct_cost` + expiry yang akurat, diperlukan tabel konsumsi lot (`stamp_lot_consumptions`) atau kolom `remaining_stamps` pada ledger earn. Skema final akan diajukan sebelum Phase 06 â€” tidak dikarang di Phase 00.
 
 **Mode program:** `reset_on_reward` **atau** `deduct_cost`, dipilih eksplisit per program/reward. Satu redemption tidak menjalankan keduanya.
 
@@ -134,7 +134,7 @@ Baseline 413 baris sudah mencakup seluruh tabel pada `DATABASE.md` + `ERD.md`. T
 |---|---|
 | FK hanya menjamin keberadaan row, bukan konsistensi `business_id` | Validasi tenant-aware di Action/Service + test; pertimbangkan unique `(business_id, id)` dan composite FK di migration |
 | `stamp_ledgers` unique `(business_id, idempotency_key)` tetapi NULL boleh berulang | Wajibkan idempotency key untuk earn/reversal di application layer; tambah unique source reference yang tegas |
-| Tidak ada CHECK saldo wallet ≥ 0 | Tambah `CHECK (balance_stamps >= 0)` di migration (MySQL 8 mendukung) + test |
+| Tidak ada CHECK saldo wallet â‰¥ 0 | Tambah `CHECK (balance_stamps >= 0)` di migration (MySQL 8 mendukung) + test |
 | `businesses.category` VARCHAR tanpa tabel kategori | Keputusan Phase 03: tabel `business_categories` + FK atau enum terkontrol |
 | `business_users.status=invited` tanpa token undangan | Phase 03: signed URL atau tabel `business_invitations` dengan expiry |
 | `reset_on_reward` | Tutup wallet cycle lama, buat cycle baru; mode tersimpan di redemption |
@@ -146,10 +146,10 @@ Baseline 413 baris sudah mencakup seluruh tabel pada `DATABASE.md` + `ERD.md`. T
 
 ## 5. Reward & QR Redemption
 
-- Token QR redemption: `random_bytes(32)` → encoded URL-safe; **disimpan sebagai SHA-256 hash**; token mentah hanya ditampilkan sekali ke customer.
+- Token QR redemption: `random_bytes(32)` â†’ encoded URL-safe; **disimpan sebagai SHA-256 hash**; token mentah hanya ditampilkan sekali ke customer.
 - `redemption_tokens`: unik `token_hash`, expiry pendek (default 2 menit), `consumed_at`, terikat `business_id`, `membership_id`, `reward_id`, `redemption_id`.
 - QR member (identitas) **berbeda** dari QR redemption; hanya untuk lookup, tidak memberi stamp/reward.
-- Alur: request → scan (staff tenant berwenang) → **konfirmasi** → post redemption + ledger atomik.
+- Alur: request â†’ scan (staff tenant berwenang) â†’ **konfirmasi** â†’ post redemption + ledger atomik.
 - Rate limit endpoint QR; token tidak pernah masuk log/audit payload.
 - Stok dan saldo dikunci saat konfirmasi; double submit idempotent; cancel membuat reversal + restore stok sesuai kebijakan.
 
@@ -160,10 +160,10 @@ Baseline 413 baris sudah mencakup seluruh tabel pada `DATABASE.md` + `ERD.md`. T
 - **PHPUnit 11** + `RefreshDatabase`.
 - Test DB: **MySQL `memberku_test`** (bukan SQLite) agar unique composite, FK, check constraint, dan `lockForUpdate` teruji realistis.
 - Test suite berlapis:
-  1. Unit — `StampRuleEvaluator`, kalkulasi nominal/rounding/cap/stacking, expiry.
-  2. Feature — route, Form Request, Policy, tenant context, auth flow.
-  3. Security/IDOR — matriks cross-tenant untuk membership, transaksi, reward, ledger, redemption, staff, laporan.
-  4. Integrity — double submit, concurrent redemption, reversal, no negative balance, ledger immutability.
+  1. Unit â€” `StampRuleEvaluator`, kalkulasi nominal/rounding/cap/stacking, expiry.
+  2. Feature â€” route, Form Request, Policy, tenant context, auth flow.
+  3. Security/IDOR â€” matriks cross-tenant untuk membership, transaksi, reward, ledger, redemption, staff, laporan.
+  4. Integrity â€” double submit, concurrent redemption, reversal, no negative balance, ledger immutability.
 - Concurrency test dijalankan dengan koneksi/process terpisah; batasan Windows didokumentasikan.
 - CI: workflow GitHub Actions disiapkan bila remote tersedia; job: `pint --test`, `php artisan test`.
 
@@ -175,7 +175,7 @@ Workspace sudah berisi dokumen, sehingga starter kit tidak bisa di-`create-proje
 
 1. `composer create-project laravel/livewire-starter-kit <temp-dir>` di luar workspace.
 2. Salin isi project ke root **tanpa menimpa** `PRD.md`, `AGENT.md`, `README.md`, `docs/`, `.gitignore` (gabungkan aturan).
-3. Salin `docs/database_schema.sql` → `database/schema.sql` sebagai artefak referensi; **jangan** dieksekusi langsung. Migration Laravel tetap sumber eksekusi.
+3. Salin `docs/database_schema.sql` â†’ `database/schema.sql` sebagai artefak referensi; **jangan** dieksekusi langsung. Migration Laravel tetap sumber eksekusi.
 4. Buat database `memberku` + `memberku_test`, user MySQL aplikasi (least privilege, hanya lokal).
 5. `.env.example` (placeholder, tanpa secret):
 
@@ -272,3 +272,27 @@ Keputusan: pin **`livewire/livewire:^3.8.3`**. Versi awal 3.8.0 juga terkena **C
 - `docs/database_schema.sql` disalin ke `database/schema.sql` sebagai artefak referensi; migration tetap sumber eksekusi.
 - `config/database.php` koneksi MySQL mendapat `timezone` dari `DB_TIMEZONE` (default `+00:00`).
 
+
+---
+
+
+## 12. Catatan Implementasi Phase 02
+
+| Item | Keputusan / hasil |
+|---|---|
+| Auth | Starter kit Volt dipertahankan; `User` implements `MustVerifyEmail` |
+| Status akun | `users.status`: `pending` saat registrasi, `active` setelah verifikasi, `blocked` ditolak saat login dan diputus dari sesi |
+| Customer profile | Dibuat otomatis pada event `Registered`; field profil lengkap disiapkan untuk Phase 04 |
+| Role tenant | Enum `owner`, `manager`, `staff` pada `business_users`; unique `(business_id, user_id)` |
+| Permission | Matrix kode `BusinessRole::permissions()` + enum `Permission`; tanpa role global untuk staff |
+| Platform role | `users.platform_role = super_admin`; middleware `super.admin`; tanpa `Gate::before` |
+| Tenant context | Route `{business}` (slug) + `BusinessContextResolver`; wajib membership `active` dan business `active` |
+| Session context | `current_business_id` hanya hint; selalu divalidasi ulang, nilai tenant lain ditolak 403 |
+| IDOR | `BusinessContext::owns()` membandingkan `business_id`; known ID tenant lain -> 404 |
+| Rate limit | Login 5/menit, registrasi 5/menit, reset 5/menit, resend verifikasi 3/menit |
+| Audit | Tabel `activity_logs`; login/logout, invite, role change, deactivate, platform access, promosi super admin |
+| Super admin CLI | `php artisan memberku:promote-super-admin {email}` |
+
+### Batas Phase 02
+
+Invite email, penerimaan undangan, CRUD staff, dan onboarding tenant belum memiliki UI; itu scope Phase 03. `BusinessUserService` sudah menyediakan operasi dan audit agar UI Phase 03 tidak menduplikasi logika.

@@ -53,7 +53,7 @@ composer show -a laravel/framework
 |---|---|---|
 | 00 | Repository & Environment Audit | **Selesai** |
 | 01 | Project Foundation | **Selesai** |
-| 02 | Identity, Authentication & Authorization | Belum dimulai |
+| 02 | Identity, Authentication & Authorization | **Selesai** |
 | 03 | Tenant & Super Admin | Belum dimulai |
 | 04 | Customer & Membership | Belum dimulai |
 | 05 | Loyalty Program & Stamp Rules | Belum dimulai |
@@ -105,3 +105,46 @@ composer audit            # No security vulnerability advisories found
 - Livewire 4.4.12 sempat terpasang dan menyebabkan error layout pada halaman settings; dipin ke `^3.8.3` (terpasang 3.8.14) yang juga menutup CVE-2026-81887.
 - Test berjalan di MySQL `memberku_test`, bukan SQLite.
 - `.env` tidak di-commit; `.env.example` berisi placeholder.
+
+---
+
+## Phase 02 — Identity, Authentication & Authorization
+
+**Status:** Selesai  
+**Tanggal:** 11 Desember 2026
+
+| # | Item | Bukti | Status |
+|---|---|---|---|
+| 1 | Registrasi/login/logout | Starter kit Volt dipertahankan; registrasi menambah phone, status `pending`, dan `customer_profiles` | [x] |
+| 2 | Password reset + email verification | Flow starter kit aktif; `User` implements `MustVerifyEmail`; verifikasi mengubah status ke `active` | [x] |
+| 3 | Tabel identity/tenant | `customer_profiles`, `businesses`, `business_users`, `activity_logs`; kolom `users.phone/status/platform_role` | [x] |
+| 4 | Role platform `super_admin` | `users.platform_role` + middleware `super.admin` + command promosi | [x] |
+| 5 | Role tenant per usaha | Enum `BusinessRole` pada `business_users`; unique `(business_id, user_id)` | [x] |
+| 6 | Permission granular | Matrix `Permission` + `BusinessRole::permissions()`; dokumen `docs/ROLE_PERMISSION_MATRIX.md` | [x] |
+| 7 | Customer profile | Dibuat otomatis saat registrasi via listener `Registered` | [x] |
+| 8 | Business context resolver | `BusinessContextResolver` memvalidasi membership aktif + status usaha; session hanya hint | [x] |
+| 9 | Middleware & policy tenant | `ResolveBusinessContext`, `EnsureSuperAdmin`, `EnsureAccountIsActive`, `BusinessPolicy`, `BusinessUserPolicy` | [x] |
+| 10 | Rate limiting auth | Login 5/menit; registrasi 5/menit; reset 5/menit; resend verifikasi 3/menit | [x] |
+| 11 | Audit event | `auth.login`, `auth.logout`, invite, role changed, deactivate, platform access, promosi super admin | [x] |
+| 12 | Guest tidak akses dashboard | Test `DashboardTest` + redirect `/app` dan `/platform` | [x] |
+| 13 | Tenant A tidak akses tenant B | `TenantIsolationTest`: 403 pada context, 404 pada resource IDOR | [x] |
+| 14 | Staff tidak jalankan permission owner | `AuthorizationMatrixTest` + policy staff/manage | [x] |
+| 15 | Customer tidak akses dashboard bisnis | `TenantIsolationTest` customer → 403 | [x] |
+| 16 | IDOR resource tenant | Team detail: known ID tenant lain → 404; konteks tenant lain → 403 | [x] |
+| 17 | Password reset & verification flow | `PasswordResetTest`, `EmailVerificationTest`, `RegistrationProfileTest` | [x] |
+| 18 | Dokumentasi role matrix + README | `docs/ROLE_PERMISSION_MATRIX.md`; README route/role/command | [x] |
+
+### Command dan hasil aktual
+
+```powershell
+php artisan migrate --force   # 5 migration Phase 02 DONE
+php artisan test              # 78 passed (228 assertions)
+php artisan route:list        # /app, /app/{business}, /app/{business}/team/{businessUser}, /platform
+```
+
+### Catatan
+
+- Tidak ada role tenant global; role hanya berlaku pada `business_users` per usaha.
+- Super admin tidak memakai `Gate::before` dan tidak otomatis memiliki akses tenant.
+- UI invite/terima undangan, CRUD staff, dan onboarding tenant penuh tetap menjadi scope Phase 03; service + audit sudah tersedia.
+- Test rate limit berjalan dengan cache array; production memakai cache database.

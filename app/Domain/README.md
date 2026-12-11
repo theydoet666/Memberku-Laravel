@@ -23,4 +23,4 @@ Modular monolith MEMBERKU. Setiap folder adalah batas domain, bukan microservice
 4. Perubahan stamp/redemption wajib berada dalam DB transaction dengan row lock.
 5. Jangan menambahkan abstraksi lintas domain sebelum ada kebutuhan nyata.
 
-Folder masih kosong pada Phase 01; pengisian dimulai pada phase fitur terkait.
+Phase 02 mengisi `Identity` (enum, listener), `Tenant` (enum, business context, service), dan `Audit` (activity logger). Domain lain diisi pada phase fitur terkait.

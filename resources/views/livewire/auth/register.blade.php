@@ -1,16 +1,21 @@
 <?php
 
+use App\Domain\Identity\Enums\UserStatus;
 use App\Models\User;
+use Illuminate\Auth\Events\Lockout;
 use Illuminate\Auth\Events\Registered;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Validation\Rules;
+use Illuminate\Validation\ValidationException;
 use Livewire\Attributes\Layout;
 use Livewire\Volt\Component;
 
 new #[Layout('components.layouts.auth')] class extends Component {
     public string $name = '';
     public string $email = '';
+    public ?string $phone = null;
     public string $password = '';
     public string $password_confirmation = '';
 
@@ -19,19 +24,47 @@ new #[Layout('components.layouts.auth')] class extends Component {
      */
     public function register(): void
     {
+        $this->ensureIsNotRateLimited();
+
         $validated = $this->validate([
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'string', 'lowercase', 'email', 'max:255', 'unique:' . User::class],
+            'phone' => ['nullable', 'string', 'max:32'],
             'password' => ['required', 'string', 'confirmed', Rules\Password::defaults()],
         ]);
 
         $validated['password'] = Hash::make($validated['password']);
 
-        event(new Registered(($user = User::create($validated))));
+        $user = User::create($validated);
+
+        $user->forceFill([
+            'status' => UserStatus::Pending->value,
+        ])->save();
+
+        event(new Registered($user));
 
         Auth::login($user);
 
         $this->redirect(route('dashboard', absolute: false), navigate: true);
+    }
+
+    protected function ensureIsNotRateLimited(): void
+    {
+        $key = 'register|'.request()->ip();
+
+        if (! RateLimiter::tooManyAttempts($key, 5)) {
+            RateLimiter::hit($key, 60);
+
+            return;
+        }
+
+        event(new Lockout(request()));
+
+        $seconds = RateLimiter::availableIn($key);
+
+        throw ValidationException::withMessages([
+            'email' => 'Terlalu banyak percobaan pendaftaran. Coba lagi dalam '.$seconds.' detik.',
+        ]);
     }
 }; ?>
 
@@ -50,6 +83,11 @@ new #[Layout('components.layouts.auth')] class extends Component {
         <!-- Email Address -->
         <div class="grid gap-2">
             <flux:input wire:model="email" id="email" label="{{ __('Email address') }}" type="email" name="email" required autocomplete="email" placeholder="email@example.com" />
+        </div>
+
+        <!-- Phone (optional) -->
+        <div class="grid gap-2">
+            <flux:input wire:model="phone" id="phone" label="{{ __('Phone number (optional)') }}" type="tel" name="phone" autocomplete="tel" placeholder="08xxxxxxxxxx" />
         </div>
 
         <!-- Password -->

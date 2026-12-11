@@ -2,6 +2,20 @@
 
 namespace App\Providers;
 
+use App\Domain\Identity\Listeners\ActivateUserOnVerification;
+use App\Domain\Identity\Listeners\CreateCustomerProfile;
+use App\Domain\Identity\Listeners\LogSuccessfulLogin;
+use App\Domain\Identity\Listeners\LogSuccessfulLogout;
+use App\Models\Business;
+use App\Models\BusinessUser;
+use App\Policies\BusinessPolicy;
+use App\Policies\BusinessUserPolicy;
+use Illuminate\Auth\Events\Login;
+use Illuminate\Auth\Events\Logout;
+use Illuminate\Auth\Events\Registered;
+use Illuminate\Auth\Events\Verified;
+use Illuminate\Support\Facades\Event;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
@@ -19,6 +33,12 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        //
+        Gate::policy(Business::class, BusinessPolicy::class);
+        Gate::policy(BusinessUser::class, BusinessUserPolicy::class);
+
+        Event::listen(Registered::class, CreateCustomerProfile::class);
+        Event::listen(Verified::class, ActivateUserOnVerification::class);
+        Event::listen(Login::class, LogSuccessfulLogin::class);
+        Event::listen(Logout::class, LogSuccessfulLogout::class);
     }
 }

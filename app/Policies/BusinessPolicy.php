@@ -1,0 +1,35 @@
+<?php
+
+namespace App\Policies;
+
+use App\Domain\Tenant\Enums\Permission;
+use App\Models\Business;
+use App\Models\User;
+
+class BusinessPolicy
+{
+    public function view(User $user, Business $business): bool
+    {
+        return $user->hasBusinessPermission($business, Permission::BusinessView);
+    }
+
+    public function update(User $user, Business $business): bool
+    {
+        return $user->hasBusinessPermission($business, Permission::BusinessUpdate);
+    }
+
+    public function manageStaff(User $user, Business $business): bool
+    {
+        return $user->hasBusinessPermission($business, Permission::StaffManage);
+    }
+
+    public function viewAudit(User $user, Business $business): bool
+    {
+        return $user->hasBusinessPermission($business, Permission::AuditView);
+    }
+
+    public function viewReports(User $user, Business $business): bool
+    {
+        return $user->hasBusinessPermission($business, Permission::ReportView);
+    }
+}
