@@ -52,7 +52,7 @@ composer show -a laravel/framework
 | Phase | Nama | Status |
 |---|---|---|
 | 00 | Repository & Environment Audit | **Selesai** |
-| 01 | Project Foundation | Belum dimulai |
+| 01 | Project Foundation | **Selesai** |
 | 02 | Identity, Authentication & Authorization | Belum dimulai |
 | 03 | Tenant & Super Admin | Belum dimulai |
 | 04 | Customer & Membership | Belum dimulai |
@@ -66,12 +66,42 @@ composer show -a laravel/framework
 
 ---
 
-## Phase 01 — Project Foundation (preview, belum dieksekusi)
+## Phase 01 — Project Foundation
 
-- [ ] Install Laravel 12 + Livewire starter kit tanpa menimpa dokumen
-- [ ] Buat database `memberku` + `memberku_test` dan user aplikasi
-- [ ] `.env.example` aman, timezone UTC, locale `id`
-- [ ] Layout responsive, landing, error pages, `/up`
-- [ ] Pint + PHPUnit + smoke test
-- [ ] README instalasi lokal
-- [ ] Struktur folder domain
+**Status:** Selesai  
+**Tanggal:** 11 Desember 2026
+
+| # | Item | Bukti | Status |
+|---|---|---|---|
+| 1 | Install Laravel 12 + Livewire starter kit tanpa menimpa dokumen | Laravel 12.77.0; starter kit v1.0.1; `PRD.md`/`docs/` utuh | [x] |
+| 2 | Database `memberku` + `memberku_test` dan user aplikasi | Kedua DB dibuat; login user `memberku` berhasil | [x] |
+| 3 | `.env.example` aman, timezone UTC, locale `id` | Tanpa secret; `APP_TIMEZONE=UTC`, `APP_LOCALE=id` | [x] |
+| 4 | Session DB UTC + kolasi | `tz=+00:00`, `utf8mb4_0900_ai_ci` | [x] |
+| 5 | Landing page responsive | `resources/views/welcome.blade.php` versi MEMBERKU | [x] |
+| 6 | Navigation placeholder | Landing header, CTA login/daftar, dashboard auth | [x] |
+| 7 | Error pages 403/404/500 | `resources/views/errors/*` custom, tanpa aset eksternal | [x] |
+| 8 | Health endpoint | `GET /up` → 200 (test) | [x] |
+| 9 | Migration default sukses | 3 migration, 9 tabel di `memberku` | [x] |
+| 10 | Pint | `vendor/bin/pint` fixed 6 file; `--test` passed | [x] |
+| 11 | PHPUnit + smoke test | 35 passed, 87 assertions | [x] |
+| 12 | Struktur folder domain | `app/Domain/{10 domain}` + `app/Domain/README.md` | [x] |
+| 13 | README instalasi lokal | Setup, DB, migrate, build, test, run | [x] |
+| 14 | CI dasar | `.github/workflows/ci.yml` | [x] |
+| 15 | Pin dependency | `composer.lock`; Livewire `^3.8.3` | [x] |
+
+### Command dan hasil aktual
+
+```powershell
+composer install          # Laravel 12.77.0, 105 paket
+php artisan migrate       # 3 migration DONE, 9 tabel
+php artisan test          # 35 passed (87 assertions)
+vendor/bin/pint --test    # passed
+npm run build             # built in 714 ms
+composer audit            # No security vulnerability advisories found
+```
+
+### Catatan
+
+- Livewire 4.4.12 sempat terpasang dan menyebabkan error layout pada halaman settings; dipin ke `^3.8.3` (terpasang 3.8.14) yang juga menutup CVE-2026-81887.
+- Test berjalan di MySQL `memberku_test`, bukan SQLite.
+- `.env` tidak di-commit; `.env.example` berisi placeholder.

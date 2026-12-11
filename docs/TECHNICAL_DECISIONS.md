@@ -241,3 +241,34 @@ FILESYSTEM_DISK=local
 - [x] Strategi ledger/idempotency/QR terdokumentasi
 - [x] Gap & blocker tercatat
 - [x] `database_schema.sql` ditemukan di `docs/` dan direview (413 baris)
+
+---
+
+## 11. Catatan Implementasi Phase 01
+
+| Item | Hasil aktual |
+|---|---|
+| Laravel | 12.77.0 (`composer.lock` dibuat) |
+| Starter kit | `laravel/livewire-starter-kit` v1.0.1 |
+| Livewire | **3.8.14**, dipin `^3.8.3` di `composer.json` |
+| Volt / Flux | 1.11.2 / 2.22.0 (free tier) |
+| Database | `memberku`, `memberku_test`; user lokal `memberku` |
+| Session DB | `+00:00`, kolasi `utf8mb4_0900_ai_ci` (terverifikasi via test) |
+| Landing page | `resources/views/welcome.blade.php` (brand MEMBERKU, mobile-first) |
+| Error pages | kustom `errors/403`, `errors/404`, `errors/500` |
+| Health check | `/up` (bawaan Laravel) |
+| CI | `.github/workflows/ci.yml` (PHP 8.3, MySQL 8.4, build, Pint, PHPUnit) |
+
+### Alasan pin Livewire 3
+
+`laravel/livewire-starter-kit` v1.0.1 tidak mengunci `livewire/livewire`. Composer awalnya menarik **Livewire 4.4.12**, yang memakai default layout `layouts::app` dan membuat halaman settings gagal (`No hint path defined for [layouts]`). Starter kit masih mengandalkan layout `components.layouts.app` (Livewire 3).
+
+Keputusan: pin **`livewire/livewire:^3.8.3`**. Versi awal 3.8.0 juga terkena **CVE-2026-81887** (DOM-based XSS); `^3.8.3` dan update ke **3.8.14** menutup advisory. `composer audit` bersih.
+
+### Penyimpangan kecil dari starter kit
+
+- `tests/Pest.php` dihapus karena project konsisten memakai PHPUnit dan tidak menginstal Pest.
+- Workflow bawaan (`tests.yml` SQLite/PHP 8.4 dan `lint.yml` auto-commit + Flux credentials) diganti `ci.yml` yang memakai MySQL 8.4, PHP 8.3, dan `pint --test`.
+- `docs/database_schema.sql` disalin ke `database/schema.sql` sebagai artefak referensi; migration tetap sumber eksekusi.
+- `config/database.php` koneksi MySQL mendapat `timezone` dari `DB_TIMEZONE` (default `+00:00`).
+
