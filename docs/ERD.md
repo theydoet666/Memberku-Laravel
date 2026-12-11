@@ -4,7 +4,10 @@
 erDiagram
     USERS ||--o| CUSTOMER_PROFILES : owns
     USERS ||--o{ BUSINESS_USERS : assigned
+    BUSINESS_CATEGORIES ||--o{ BUSINESSES : groups
     BUSINESSES ||--o{ BUSINESS_USERS : has
+    BUSINESSES ||--o{ BUSINESS_INVITATIONS : invites
+    USERS ||--o{ BUSINESS_INVITATIONS : sends
     BUSINESSES ||--|| BUSINESS_SETTINGS : configures
     BUSINESSES ||--o{ MEMBERSHIPS : owns
     CUSTOMER_PROFILES ||--o{ MEMBERSHIPS : joins
@@ -33,7 +36,9 @@ erDiagram
 - `users` adalah akun global.
 - `customer_profiles` menyimpan data konsumen yang terhubung ke akun.
 - `businesses` adalah tenant.
+- `business_categories` mengelompokkan tenant dan dikelola super admin.
 - `business_users` menentukan akses owner/manager/staff per tenant.
+- `business_invitations` menyimpan undangan staff dengan token hash sekali pakai dan masa berlaku 7 hari.
 - `memberships` menghubungkan customer dengan usaha; satu customer hanya satu membership per usaha.
 - `loyalty_programs` dan `loyalty_stamp_rules` menentukan aturan stamp tiap usaha.
 - `loyalty_wallets` memisahkan saldo berdasarkan membership, program, dan cycle.

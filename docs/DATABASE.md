@@ -16,8 +16,10 @@
 ### Identity dan tenant
 - `users`: identitas login global.
 - `customer_profiles`: profil konsumen.
-- `businesses`: tenant/usaha.
+- `businesses`: tenant/usaha, termasuk pengaturan nomor member dan branding.
+- `business_categories`: kategori usaha yang dikelola super admin.
 - `business_users`: relasi user ke usaha dan role.
+- `business_invitations`: undangan staff dengan token hash sekali pakai.
 - `business_settings`: pengaturan tenant.
 
 ### Membership
@@ -53,6 +55,10 @@
 8. Expiry: wallet/earn lot atau ledger earn menyimpan `expires_at`; job membuat ledger `expire`.
 9. Rule calculation dilakukan di backend dan snapshot rule disimpan.
 10. Hindari cascade delete untuk histori transaksi, stamp, dan redemption.
+11. `businesses.slug` unik global, termasuk terhadap baris yang sudah soft-delete.
+12. `business_invitations.token_hash` unik dan hanya menyimpan hash SHA-256; token mentah tidak pernah masuk database.
+13. `businesses.business_category_id` memakai `nullOnDelete`; kategori yang masih dipakai tidak boleh dihapus dari aplikasi.
+14. Status usaha (`pending`, `active`, `suspended`, `archived`) hanya diubah super admin dan dicatat di `activity_logs`.
 
 ## 4. SQL Baseline
 

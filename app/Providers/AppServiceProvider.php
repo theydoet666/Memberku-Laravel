@@ -16,6 +16,7 @@ use Illuminate\Auth\Events\Registered;
 use Illuminate\Auth\Events\Verified;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\Route;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
@@ -35,6 +36,11 @@ class AppServiceProvider extends ServiceProvider
     {
         Gate::policy(Business::class, BusinessPolicy::class);
         Gate::policy(BusinessUser::class, BusinessUserPolicy::class);
+
+        // Volt page components do not expose their mount() signature to the
+        // router, so "{business}" needs an explicit binding that respects the
+        // model's slug route key. Controller routes keep using the same lookup.
+        Route::model('business', Business::class);
 
         Event::listen(Registered::class, CreateCustomerProfile::class);
         Event::listen(Verified::class, ActivateUserOnVerification::class);

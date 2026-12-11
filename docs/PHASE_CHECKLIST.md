@@ -148,3 +148,48 @@ php artisan route:list        # /app, /app/{business}, /app/{business}/team/{bus
 - Super admin tidak memakai `Gate::before` dan tidak otomatis memiliki akses tenant.
 - UI invite/terima undangan, CRUD staff, dan onboarding tenant penuh tetap menjadi scope Phase 03; service + audit sudah tersedia.
 - Test rate limit berjalan dengan cache array; production memakai cache database.
+
+---
+
+## Phase 03 — Tenant & Super Admin
+
+**Status:** Selesai  
+**Tanggal:** 11 Desember 2026
+
+| # | Item | Bukti | Status |
+|---|---|---|---|
+| 1 | CRUD usaha (slug, nama, kategori, deskripsi, logo, alamat, kontak, timezone, currency, status) | `BusinessService`, `business.register`, `business.settings`; slug unik global termasuk soft-delete | [x] |
+| 2 | Kategori usaha terkelola | Tabel `business_categories`, seed 8 kategori, `BusinessCategoryService`, `/platform/categories` | [x] |
+| 3 | Pengaturan usaha | Prefix/padding/format nomor member, `brand_color`, logo pada `businesses`; `BusinessService::updateSettings/updateLogo` | [x] |
+| 4 | Status `pending`, `active`, `suspended`, `archived` | Enum `BusinessStatus`; perubahan hanya super admin via `changeStatus` + audit | [x] |
+| 5 | Onboarding owner | Usaha baru `pending`, owner aktif otomatis, halaman `/onboarding/{business}` khusus owner | [x] |
+| 6 | Undangan staff | `business_invitations` + token hash SHA-256, expiry 7 hari, notifikasi, accept/decline/cancel/resend | [x] |
+| 7 | Terima/tolak undangan | `invitations.show`; token terikat email, sekali pakai, kedaluwarsa ditolak | [x] |
+| 8 | Ubah role & nonaktifkan akses | `BusinessUserService::changeRole/deactivate/reactivate`; role owner dilindungi | [x] |
+| 9 | Dashboard super admin | `/platform` dengan total akun/usaha, status, kategori, dan usaha terbaru | [x] |
+| 10 | Dashboard owner | Profil usaha, status, link tim/pengaturan, ringkasan awal | [x] |
+| 11 | Audit log tenant & staff | `business.*`, `business_user.*`, `business_category.*` pada `activity_logs` | [x] |
+| 12 | Slug global unik | `uniqueSlug()` termasuk `withTrashed()`; test suffix `-2` | [x] |
+| 13 | Semua route usaha memakai konteks tenant | `business.context` + `Route::model('business', Business::class)` untuk halaman Volt | [x] |
+| 14 | Usaha suspended diblokir | `BusinessContextResolver` + `ResolveOnboardingContext`; test dashboard/settings/team 403 | [x] |
+| 15 | Tidak menampilkan data tenant lain | Query tim/undangan scoped; test lintas tenant 403/404 | [x] |
+| 16 | Validasi logo (tipe, ukuran, path) | Validasi image/MIME/max 2 MB; disk `public`; file lama dihapus; test fake storage | [x] |
+| 17 | UI onboarding, pengaturan, tim, undangan, platform | Volt: `business.register`, `business.settings`, `business.team`, `invitations.show`, `platform.businesses`, `platform.categories` | [x] |
+| 18 | Dokumentasi onboarding | `docs/ONBOARDING.md`; README, role matrix, ERD, DATABASE, TECHNICAL_DECISIONS diperbarui | [x] |
+
+### Command dan hasil aktual
+
+```powershell
+php artisan migrate --force   # 3 migration Phase 03 DONE
+php artisan test              # 137 passed (435 assertions)
+vendor/bin/pint --test        # passed
+npm run build                 # built in 778 ms
+```
+
+### Catatan
+
+- Status usaha hanya dapat diubah super admin; owner tidak memiliki jalur untuk mengubah status.
+- Undangan menyimpan hash token saja. Token mentah hanya ada pada notifikasi dan tautan.
+- Menonaktifkan staff membatalkan undangan tertunda untuk email tersebut.
+- Super admin tidak otomatis mendapat akses operasional tenant.
+- Fitur membership/loyalty/transaksi merupakan scope Phase 04 dan belum dimulai.

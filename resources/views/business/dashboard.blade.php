@@ -7,12 +7,24 @@
                 </p>
                 <flux:heading size="xl" class="mt-1">{{ $context->business->name }}</flux:heading>
                 <flux:subheading>
-                    {{ $context->business->category }} · {{ $context->business->timezone }} ·
+                    {{ $context->business->category?->name ?? 'Tanpa kategori' }} · {{ $context->business->timezone }} ·
                     {{ $context->business->currency }}
                 </flux:subheading>
             </div>
 
             <div class="flex flex-wrap items-center gap-2 text-sm">
+                @if ($context->can(\App\Domain\Tenant\Enums\Permission::StaffView))
+                    <flux:button size="sm" :href="route('business.team', $context->business)" wire:navigate icon="users">
+                        Tim
+                    </flux:button>
+                @endif
+
+                @if ($context->can(\App\Domain\Tenant\Enums\Permission::BusinessUpdate))
+                    <flux:button size="sm" :href="route('business.settings', $context->business)" wire:navigate icon="cog-6-tooth">
+                        Pengaturan
+                    </flux:button>
+                @endif
+
                 <span class="rounded-full bg-neutral-900 px-3 py-1 font-medium text-white dark:bg-white dark:text-neutral-900">
                     {{ $context->membership->role->label() }}
                 </span>

@@ -296,3 +296,29 @@ Keputusan: pin **`livewire/livewire:^3.8.3`**. Versi awal 3.8.0 juga terkena **C
 ### Batas Phase 02
 
 Invite email, penerimaan undangan, CRUD staff, dan onboarding tenant belum memiliki UI; itu scope Phase 03. `BusinessUserService` sudah menyediakan operasi dan audit agar UI Phase 03 tidak menduplikasi logika.
+
+---
+
+## 13. Catatan Implementasi Phase 03
+
+| Item | Keputusan / hasil |
+|---|---|
+| Kategori usaha | Tabel `business_categories` + FK `businesses.business_category_id` (`nullOnDelete`), bukan enum; 8 kategori awal di-seed migration |
+| Status usaha | Enum `pending`, `active`, `suspended`, `archived`; perubahan hanya oleh super admin via `BusinessService::changeStatus` dan diaudit |
+| Onboarding | Middleware `ResolveOnboardingContext`: owner aktif, status `pending`/`active`; `suspended`/`archived` ditolak |
+| Route binding | `Route::model('business', Business::class)` agar halaman Volt dan controller sama-sama resolve slug |
+| Slug | Unik global termasuk baris soft-delete; suffix otomatis `-2`, `-3`, dst. |
+| Pengaturan tenant | Prefix/padding/format nomor member + `brand_color` disimpan pada `businesses`; prefix di-uppercase |
+| Logo | Disk `public`, direktori `business-logos/{id}/`, validasi image + MIME + maks 2 MB, file lama dihapus |
+| Undangan staff | `business_invitations` menyimpan `token_hash` SHA-256, expiry 7 hari, status accepted/declined/cancelled |
+| Token sekali pakai | Token dirotasi setelah accept/decline/cancel/resend; lookup hanya lewat hash |
+| Manajemen tim | Owner (`staff.manage`) dapat invite/ubah role/nonaktif/aktifkan ulang; role owner dilindungi |
+| Area platform | `/platform`, `/platform/businesses`, `/platform/categories` hanya untuk `super.admin`, akses diaudit |
+| Isolasi tenant | Semua route operasional memakai `business.context`; test lintas tenant memastikan 403/404 tanpa kebocoran data |
+| UI | Volt page: `business.register`, `business.settings`, `business.team`, `invitations.show`, `platform.businesses`, `platform.categories` |
+| Audit | `business.*`, `business_user.invitation_*`, `business_user.reactivated`, dan `business_category.*` |
+| Test | `BusinessOnboardingTest`, `StaffInvitationTest`, `TeamManagementTest`, `BusinessManagementTest`, `BusinessCategoryTest` |
+
+### Batas Phase 03
+
+Fitur customer, membership, kartu digital, loyalty, transaksi, reward, dan laporan belum dimulai; itu scope Phase 04 dan seterusnya. Membership staff yang diterima sudah aktif dan dapat membuka dashboard kosong sampai fitur operasional tersedia.

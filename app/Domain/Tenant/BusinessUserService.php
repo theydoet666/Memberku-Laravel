@@ -14,13 +14,16 @@ use Illuminate\Validation\ValidationException;
 
 class BusinessUserService
 {
-    public function __construct(private ActivityLogger $logger) {}
+    public function __construct(
+        private ActivityLogger $logger,
+        private BusinessInvitationService $invitations,
+    ) {}
 
     /**
      * Invite an existing account to a business.
      *
-     * The full invitation email flow is delivered in Phase 03; this service
-     * records the invited membership and the audit trail.
+     * Delegates the token/email flow to BusinessInvitationService and returns
+     * the invited membership for backwards compatibility.
      */
     public function invite(
         Business $business,
@@ -28,63 +31,16 @@ class BusinessUserService
         string $email,
         BusinessRole $role,
     ): BusinessUser {
-        $this->ensureBusinessIsActive($business);
-
-        Gate::forUser($actor)->authorize('manageStaff', $business);
-
-        if ($role === BusinessRole::Owner) {
-            throw ValidationException::withMessages([
-                'role' => 'Owner tidak dapat diundang; usaha hanya memiliki satu owner.',
-            ]);
-        }
+        $this->invitations->invite($business, $actor, $email, $role);
 
         $invitee = User::query()
             ->where('email', Str::lower(trim($email)))
-            ->first();
+            ->firstOrFail();
 
-        if ($invitee === null) {
-            throw ValidationException::withMessages([
-                'email' => 'Akun dengan email tersebut belum terdaftar di MEMBERKU.',
-            ]);
-        }
-
-        if ($invitee->isBlocked()) {
-            throw ValidationException::withMessages([
-                'email' => 'Akun tersebut sedang diblokir dan tidak dapat diundang.',
-            ]);
-        }
-
-        $membership = BusinessUser::query()
+        return BusinessUser::query()
             ->where('business_id', $business->getKey())
             ->where('user_id', $invitee->getKey())
-            ->first();
-
-        if ($membership !== null && $membership->status !== BusinessUserStatus::Inactive) {
-            throw ValidationException::withMessages([
-                'email' => 'Akun tersebut sudah menjadi bagian dari usaha ini.',
-            ]);
-        }
-
-        if ($membership === null) {
-            $membership = new BusinessUser([
-                'business_id' => $business->getKey(),
-                'user_id' => $invitee->getKey(),
-            ]);
-        }
-
-        $membership->forceFill([
-            'role' => $role->value,
-            'status' => BusinessUserStatus::Invited->value,
-            'invited_by' => $actor->getKey(),
-            'joined_at' => null,
-        ])->save();
-
-        $this->logger->log('business_user.invited', $actor, $business, $membership, [
-            'role' => $role->value,
-            'invitee_user_id' => $invitee->getKey(),
-        ]);
-
-        return $membership;
+            ->firstOrFail();
     }
 
     public function changeRole(
@@ -137,7 +93,40 @@ class BusinessUserService
             'status' => BusinessUserStatus::Inactive->value,
         ])->save();
 
+        $this->invitations->cancelPendingFor($business, $membership->user_id);
+
         $this->logger->log('business_user.deactivated', $actor, $business, $membership, [
+            'role' => $membership->role->value,
+        ]);
+
+        return $membership;
+    }
+
+    /**
+     * Restore tenant access for a previously deactivated staff member.
+     */
+    public function reactivate(Business $business, BusinessUser $membership, User $actor): BusinessUser
+    {
+        $this->ensureBusinessIsActive($business);
+
+        Gate::forUser($actor)->authorize('update', $membership);
+
+        if ($membership->business_id !== $business->getKey()) {
+            throw ValidationException::withMessages([
+                'membership' => 'Membership tidak berasal dari usaha aktif.',
+            ]);
+        }
+
+        if ($membership->status === BusinessUserStatus::Active) {
+            return $membership;
+        }
+
+        $membership->forceFill([
+            'status' => BusinessUserStatus::Active->value,
+            'joined_at' => $membership->joined_at ?? now(),
+        ])->save();
+
+        $this->logger->log('business_user.reactivated', $actor, $business, $membership, [
             'role' => $membership->role->value,
         ]);
 

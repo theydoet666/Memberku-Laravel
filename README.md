@@ -2,7 +2,7 @@
 
 Platform **Membership & Loyalty Multi-Usaha** (SaaS multi-tenant) berbasis Laravel + MySQL, dengan UI Blade/Livewire + Tailwind.
 
-> Status: **Phase 02 — Identity, Authentication & Authorization selesai.** Fitur membership/loyalty belum diimplementasikan; dimulai pada Phase 04 setelah tenant onboarding Phase 03.
+> Status: **Phase 03 — Tenant & Super Admin selesai.** Onboarding usaha, pengaturan tenant, undangan staff, dan administrasi platform sudah tersedia. Fitur membership/loyalty dimulai pada Phase 04.
 
 ## Stack
 
@@ -29,6 +29,7 @@ Platform **Membership & Loyalty Multi-Usaha** (SaaS multi-tenant) berbasis Larav
 | [`docs/PROMPTS_OPENCODE.md`](docs/PROMPTS_OPENCODE.md) | Prompt kerja per phase |
 | [`docs/ENVIRONMENT_REPORT.md`](docs/ENVIRONMENT_REPORT.md) | Hasil audit environment aktual |
 | [`docs/TECHNICAL_DECISIONS.md`](docs/TECHNICAL_DECISIONS.md) | Keputusan stack, arsitektur, tenant isolation, testing |
+| [`docs/ONBOARDING.md`](docs/ONBOARDING.md) | Alur onboarding usaha, status tenant, undangan staff, area platform |
 | [`docs/ROLE_PERMISSION_MATRIX.md`](docs/ROLE_PERMISSION_MATRIX.md) | Matrix role tenant/platform, permission, dan enforcement |
 | [`docs/PHASE_CHECKLIST.md`](docs/PHASE_CHECKLIST.md) | Checklist & status tiap phase |
 
@@ -79,6 +80,8 @@ Buka `http://localhost:8000`. Health check tersedia di `/up`.
 - Verifikasi email mengaktifkan akun. Login akun `blocked` ditolak dan sesi aktifnya diputus.
 - Role tenant (`owner`, `manager`, `staff`) disimpan per usaha di `business_users`; tidak ada role staff global.
 - Customer adalah akun tanpa membership staff aktif.
+- Usaha baru berstatus `pending`; owner melengkapi onboarding lalu super admin mengaktifkannya. `suspended`/`archived` diblokir total.
+- Undangan staff memakai token hash sekali pakai (7 hari) dan hanya dapat diterima akun dengan email yang dituju.
 - Konteks usaha diambil dari route `{business}` dan divalidasi ulang terhadap `business_users` aktif. Session hanya menyimpan hint `current_business_id`, bukan sumber authorization.
 - Super admin memakai role platform terpisah (`users.platform_role`) dan route `/platform`, bukan role tenant.
 - Matrix lengkap: [`docs/ROLE_PERMISSION_MATRIX.md`](docs/ROLE_PERMISSION_MATRIX.md).
@@ -88,10 +91,17 @@ Buka `http://localhost:8000`. Health check tersedia di `/up`.
 | Method | Route | Akses |
 |---|---|---|
 | GET | `/dashboard` | Akun terverifikasi; redirect sesuai role |
+| GET | `/businesses/create` | Akun terverifikasi; daftarkan usaha baru |
+| GET | `/onboarding/{business:slug}` | Owner pada usaha `pending`/`active` |
 | GET | `/app` | Anggota aktif; masuk ke konteks usaha terakhir/pertama |
 | GET | `/app/{business:slug}` | Anggota aktif usaha tersebut |
+| GET | `/app/{business:slug}/settings` | Anggota dengan `business.update` |
+| GET | `/app/{business:slug}/team` | Anggota dengan `staff.view` |
 | GET | `/app/{business:slug}/team/{businessUser}` | Anggota aktif dengan `staff.view`; resource diperiksa tenant |
+| GET | `/invitations/{token}` | Akun yang dituju undangan staff |
 | GET | `/platform` | `super_admin` + audit `platform.admin.access` |
+| GET | `/platform/businesses` | `super_admin`; kelola status usaha |
+| GET | `/platform/categories` | `super_admin`; kelola kategori usaha |
 
 Promosikan akun lokal menjadi super admin:
 
@@ -131,7 +141,9 @@ docs/                 # dokumentasi produk & teknis
 - `docs/database_schema.sql` adalah baseline DDL MySQL 8 (referensi). Migration Laravel tetap sumber skema yang dieksekusi; baseline memerlukan review (composite tenant FK, CHECK saldo, lot expiry) seperti tercatat di `docs/TECHNICAL_DECISIONS.md`.
 - Livewire dipin ke `^3.8.3` karena starter kit v1.0.1 belum kompatibel dengan default layout Livewire 4; versi ini juga menutup CVE-2026-81887.
 - Phase 02 menambah tabel `customer_profiles`, `businesses`, `business_users`, dan `activity_logs`, serta kolom `users.phone`, `users.status`, dan `users.platform_role`.
-- Service `BusinessUserService` sudah memiliki invite/change role/deactivate + audit; UI invite dan onboarding tenant dikerjakan pada Phase 03.
+- Phase 03 menambah tabel `business_categories` dan `business_invitations`, kolom pengaturan nomor member/branding pada `businesses`, serta UI onboarding, tim, dan area platform. Detail alur ada di [`docs/ONBOARDING.md`](docs/ONBOARDING.md).
+- Slug usaha unik global (termasuk soft-delete). Status usaha hanya dapat diubah super admin dan selalu diaudit.
+- Undangan staff memakai token hash SHA-256, sekali pakai, berlaku 7 hari. Role `owner` tidak dapat diundang atau dinonaktifkan.
 - Jangan commit `.env` atau kredensial. Gunakan `.env.example`.
 - Jangan menjalankan `migrate:fresh`, `db:wipe`, atau operasi destruktif lain tanpa persetujuan.
 - Service Windows `mysql` di environment ini berstatus *Stopped* meskipun server Laragon berjalan. Jangan `Start-Service mysql`; akan berpotensi bentrok port.

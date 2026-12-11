@@ -3,6 +3,7 @@
 use App\Http\Middleware\EnsureAccountIsActive;
 use App\Http\Middleware\EnsureSuperAdmin;
 use App\Http\Middleware\ResolveBusinessContext;
+use App\Http\Middleware\ResolveOnboardingContext;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -20,6 +21,7 @@ return Application::configure(basePath: dirname(__DIR__))
 
         $middleware->alias([
             'business.context' => ResolveBusinessContext::class,
+            'onboarding.context' => ResolveOnboardingContext::class,
             'super.admin' => EnsureSuperAdmin::class,
         ]);
     })

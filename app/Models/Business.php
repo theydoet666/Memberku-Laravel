@@ -6,6 +6,7 @@ use App\Domain\Tenant\Enums\BusinessStatus;
 use Database\Factories\BusinessFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
@@ -18,14 +19,18 @@ class Business extends Model
     protected $fillable = [
         'name',
         'slug',
-        'category',
+        'business_category_id',
         'description',
         'logo_path',
+        'brand_color',
         'email',
         'phone',
         'address',
         'timezone',
         'currency',
+        'member_number_prefix',
+        'member_number_padding',
+        'member_number_format',
         'status',
     ];
 
@@ -33,6 +38,7 @@ class Business extends Model
     {
         return [
             'status' => BusinessStatus::class,
+            'member_number_padding' => 'integer',
             'deleted_at' => 'datetime',
         ];
     }
@@ -42,9 +48,19 @@ class Business extends Model
         return 'slug';
     }
 
+    public function category(): BelongsTo
+    {
+        return $this->belongsTo(BusinessCategory::class, 'business_category_id');
+    }
+
     public function businessUsers(): HasMany
     {
         return $this->hasMany(BusinessUser::class);
+    }
+
+    public function invitations(): HasMany
+    {
+        return $this->hasMany(BusinessInvitation::class);
     }
 
     public function users(): BelongsToMany
@@ -57,5 +73,34 @@ class Business extends Model
     public function isActive(): bool
     {
         return $this->status === BusinessStatus::Active;
+    }
+
+    public function isPending(): bool
+    {
+        return $this->status === BusinessStatus::Pending;
+    }
+
+    public function isSuspended(): bool
+    {
+        return $this->status === BusinessStatus::Suspended;
+    }
+
+    public function isArchived(): bool
+    {
+        return $this->status === BusinessStatus::Archived;
+    }
+
+    /**
+     * Preview the member number format without touching the database.
+     */
+    public function memberNumberPreview(): string
+    {
+        $number = str_pad('1', max(1, $this->member_number_padding), '0', STR_PAD_LEFT);
+
+        return str_replace(
+            ['{prefix}', '{number}'],
+            [$this->member_number_prefix, $number],
+            $this->member_number_format,
+        );
     }
 }

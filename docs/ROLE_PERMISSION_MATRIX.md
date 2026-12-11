@@ -1,6 +1,6 @@
 # Role & Permission Matrix — MEMBERKU
 
-Dokumen ini mengikat implementasi Phase 02. Perubahan matrix harus disertai migration/test yang sesuai.
+Dokumen ini mengikat implementasi Phase 02–03. Perubahan matrix harus disertai migration/test yang sesuai.
 
 ## 1. Prinsip
 
@@ -30,9 +30,11 @@ php artisan memberku:promote-super-admin alamat@email.test
 
 | Role | Cakupan | Karakteristik |
 |---|---|---|
-| `owner` | Satu usaha | Semua permission tenant, termasuk kelola staff dan pengaturan usaha |
+| `owner` | Satu usaha | Semua permission tenant, termasuk kelola staff, pengaturan usaha, dan onboarding saat status `pending` |
 | `manager` | Satu usaha | Operasional penuh, audit, laporan; tidak dapat mengelola staff atau pengaturan usaha |
 | `staff` | Satu usaha | Operasional harian: customer, membership, transaksi, penukaran reward; tidak dapat void, kelola reward, audit, atau staff |
+
+Satu usaha memiliki tepat satu `owner` pada alur onboarding. Role `owner` tidak dapat diundang melalui `business_invitations`.
 
 ## 4. Permission matrix
 
@@ -70,7 +72,9 @@ Sumber kode: `app/Domain/Tenant/Enums/BusinessRole.php` dan `app/Domain/Tenant/E
 | `active` | Aktif | Ya, jika usaha berstatus `active` |
 | `inactive` | Dinonaktifkan | Tidak |
 
-Status usaha juga diperiksa: `pending`, `suspended`, dan `archived` tidak dapat dipakai untuk operasi tenant.
+Status usaha juga diperiksa: `suspended` dan `archived` diblokir total. Usaha `pending` hanya boleh diakses owner melalui area onboarding; operasi tenant baru aktif setelah status `active`.
+
+Undangan staff memakai token acak yang disimpan sebagai hash SHA-256, berlaku 7 hari, dan sekali pakai. Penerimaan undangan mengaktifkan `business_users`; penolakan/pembatalan menghapus membership `invited` dan merotasi token.
 
 ## 6. Enforcement berlapis
 
@@ -78,12 +82,13 @@ Status usaha juga diperiksa: `pending`, `suspended`, dan `archived` tidak dapat 
 |---|---|---|
 | Route auth | `routes/web.php` | `auth` + `verified` untuk dashboard, tenant, platform |
 | Account status | `EnsureAccountIsActive` | Blokir sesi akun `blocked` |
-| Tenant context | `ResolveBusinessContext` + `BusinessContextResolver` | Validasi `business_users` aktif pada usaha aktif; simpan usaha di session sebagai hint saja |
+| Tenant context | `ResolveBusinessContext` + `BusinessContextResolver` | Validasi `business_users` aktif pada usaha `active`; simpan usaha di session sebagai hint saja |
+| Onboarding context | `ResolveOnboardingContext` | Hanya owner aktif pada usaha `pending`/`active`; `suspended`/`archived` ditolak |
 | Platform context | `EnsureSuperAdmin` | Hanya `platform_role = super_admin`, tercatat di audit |
 | Policy | `BusinessPolicy`, `BusinessUserPolicy` | Authorization per resource |
-| Query scoping | `BusinessContext::owns()` + route binding | Resource tenant lain → 404, bukan data |
-| Service | `BusinessUserService` | Pemeriksaan policy sebelum perubahan role/invite/nonaktif |
-| Database | unique `(business_id, user_id)` | Cegah duplikasi membership staff |
+| Query scoping | `BusinessContext::owns()` + route binding | Resource tenant lain → 403/404, bukan data |
+| Service | `BusinessService`, `BusinessUserService`, `BusinessInvitationService` | Pemeriksaan status usaha + policy sebelum perubahan profil, role, undangan, dan status |
+| Database | unique `(business_id, user_id)`, unique `businesses.slug`, unique `business_invitations.token_hash` | Cegah duplikasi membership, slug global, dan token ganda |
 
 ## 7. Audit event minimal
 
@@ -91,16 +96,28 @@ Status usaha juga diperiksa: `pending`, `suspended`, dan `archived` tidak dapat 
 |---|---|
 | `auth.login` | Login berhasil |
 | `auth.logout` | Logout |
+| `business.created` | Usaha baru dibuat |
+| `business.profile_updated` | Profil usaha diubah |
+| `business.settings_updated` | Nomor member/branding diubah |
+| `business.logo_updated` | Logo usaha diganti |
+| `business.status_changed` | Super admin mengubah status usaha |
 | `business_user.invited` | Undangan staff dibuat |
+| `business_user.invitation_accepted` | Undangan diterima |
+| `business_user.invitation_declined` | Undangan ditolak |
+| `business_user.invitation_cancelled` | Undangan dibatalkan |
+| `business_user.invitation_resent` | Undangan dikirim ulang |
 | `business_user.role_changed` | Role tenant berubah (metadata `from`/`to`) |
 | `business_user.deactivated` | Akses staff dinonaktifkan |
+| `business_user.reactivated` | Akses staff diaktifkan kembali |
+| `business_category.created/updated/status_changed/deleted` | CRUD kategori oleh super admin |
 | `platform.admin.access` | Setiap akses route platform |
 | `platform.super_admin.promoted` | Promosi super admin via CLI |
 
 Metadata audit tidak boleh memuat password, raw token QR, session, OTP, atau data pribadi berlebihan.
 
-## 8. Batas Phase 02
+## 8. Batas Phase 03
 
-- UI invite/terima undangan, CRUD staff, dan onboarding tenant penuh dikerjakan pada Phase 03.
-- Service `BusinessUserService` sudah menyediakan invite/change role/deactivate + audit agar Phase 03 tinggal menambah UI dan alur email.
-- Permission `customer`, `membership`, `loyalty`, `transaction`, `reward`, `report`, `setting`, `audit` baru berupa matrix; implementasi fitur mengikuti phase masing-masing.
+- Onboarding, pengaturan tenant, CRUD tim, undangan staff, dan area platform sudah tersedia.
+- Role `owner` tidak dapat diundang atau dinonaktifkan; kepemilikan tunggal dijaga service.
+- Status usaha hanya dapat diubah super admin dan selalu diaudit.
+- Permission `customer`, `membership`, `loyalty`, `transaction`, `reward`, dan `report` baru berupa matrix; implementasi fitur mengikuti phase masing-masing.

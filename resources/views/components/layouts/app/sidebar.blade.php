@@ -11,11 +11,21 @@
                 <x-app-logo class="size-8" href="#"></x-app-logo>
             </a>
 
-            @php($activeBusinesses = auth()->user()->activeBusinesses()->orderBy('name')->get())
+            @php
+                $navUser = auth()->user();
+                $activeBusinesses = $navUser->activeBusinesses()->orderBy('name')->get();
+                $pendingBusinesses = $navUser->businesses()
+                    ->wherePivot('status', \App\Domain\Tenant\Enums\BusinessUserStatus::Active->value)
+                    ->where('businesses.status', \App\Domain\Tenant\Enums\BusinessStatus::Pending->value)
+                    ->orderBy('name')
+                    ->get();
+                $currentBusiness = request()->route('business');
+            @endphp
 
             <flux:navlist variant="outline">
                 <flux:navlist.group heading="Akun" class="grid">
                     <flux:navlist.item icon="home" :href="route('dashboard')" :current="request()->routeIs('dashboard')" wire:navigate>Akun saya</flux:navlist.item>
+                    <flux:navlist.item icon="plus-circle" :href="route('businesses.create')" :current="request()->routeIs('businesses.create')" wire:navigate>Daftarkan usaha</flux:navlist.item>
                 </flux:navlist.group>
 
                 @if ($activeBusinesses->isNotEmpty())
@@ -24,7 +34,7 @@
                             <flux:navlist.item
                                 icon="building-storefront"
                                 :href="route('business.dashboard', $business)"
-                                :current="request()->route('business')?->is($business)"
+                                :current="request()->routeIs('business.dashboard') && $currentBusiness?->is($business)"
                                 wire:navigate
                             >
                                 {{ $business->name }}
@@ -33,10 +43,62 @@
                     </flux:navlist.group>
                 @endif
 
-                @if (auth()->user()->isSuperAdmin())
+                @if ($pendingBusinesses->isNotEmpty())
+                    <flux:navlist.group heading="Menunggu aktivasi" class="grid">
+                        @foreach ($pendingBusinesses as $business)
+                            <flux:navlist.item
+                                icon="clock"
+                                :href="route('business.onboarding', $business)"
+                                :current="request()->routeIs('business.onboarding') && $currentBusiness?->is($business)"
+                                wire:navigate
+                            >
+                                {{ $business->name }}
+                            </flux:navlist.item>
+                        @endforeach
+                    </flux:navlist.group>
+                @endif
+
+                @if ($currentBusiness instanceof \App\Models\Business && ($activeBusinesses->contains($currentBusiness) || $pendingBusinesses->contains($currentBusiness)))
+                    <flux:navlist.group heading="Kelola {{ $currentBusiness->name }}" class="grid">
+                        @if ($currentBusiness->isActive())
+                            <flux:navlist.item
+                                icon="squares-2x2"
+                                :href="route('business.dashboard', $currentBusiness)"
+                                :current="request()->routeIs('business.dashboard')"
+                                wire:navigate
+                            >Dashboard</flux:navlist.item>
+                        @endif
+
+                        @if ($navUser->hasBusinessPermission($currentBusiness, \App\Domain\Tenant\Enums\Permission::StaffView))
+                            <flux:navlist.item
+                                icon="users"
+                                :href="route('business.team', $currentBusiness)"
+                                :current="request()->routeIs('business.team*')"
+                                wire:navigate
+                            >Tim usaha</flux:navlist.item>
+                        @endif
+
+                        @if ($navUser->hasBusinessPermission($currentBusiness, \App\Domain\Tenant\Enums\Permission::BusinessUpdate))
+                            <flux:navlist.item
+                                icon="cog-6-tooth"
+                                :href="$currentBusiness->isActive() ? route('business.settings', $currentBusiness) : route('business.onboarding', $currentBusiness)"
+                                :current="request()->routeIs('business.settings', 'business.onboarding')"
+                                wire:navigate
+                            >Pengaturan usaha</flux:navlist.item>
+                        @endif
+                    </flux:navlist.group>
+                @endif
+
+                @if ($navUser->isSuperAdmin())
                     <flux:navlist.group heading="Platform" class="grid">
                         <flux:navlist.item icon="shield-check" :href="route('platform.dashboard')" :current="request()->routeIs('platform.dashboard')" wire:navigate>
                             Super Admin
+                        </flux:navlist.item>
+                        <flux:navlist.item icon="building-storefront" :href="route('platform.businesses')" :current="request()->routeIs('platform.businesses')" wire:navigate>
+                            Usaha
+                        </flux:navlist.item>
+                        <flux:navlist.item icon="tag" :href="route('platform.categories')" :current="request()->routeIs('platform.categories')" wire:navigate>
+                            Kategori
                         </flux:navlist.item>
                     </flux:navlist.group>
                 @endif

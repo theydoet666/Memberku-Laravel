@@ -12,30 +12,53 @@ Route::get('/', function () {
     return view('welcome');
 })->name('home');
 
-Route::middleware(['auth', 'verified'])->group(function () {
-    Route::get('dashboard', DashboardController::class)->name('dashboard');
-
-    Route::get('app', BusinessEntryController::class)->name('business.entry');
-
-    Route::get('app/{business}', BusinessDashboardController::class)
-        ->middleware('business.context')
-        ->name('business.dashboard');
-
-    Route::get('app/{business}/team/{businessUser}', TeamMemberController::class)
-        ->middleware('business.context')
-        ->name('business.team.show');
-
-    Route::get('platform', PlatformDashboardController::class)
-        ->middleware('super.admin')
-        ->name('platform.dashboard');
-});
-
 Route::middleware(['auth'])->group(function () {
     Route::redirect('settings', 'settings/profile');
 
     Volt::route('settings/profile', 'settings.profile')->name('settings.profile');
     Volt::route('settings/password', 'settings.password')->name('settings.password');
     Volt::route('settings/appearance', 'settings.appearance')->name('settings.appearance');
+});
+
+Route::middleware(['auth', 'verified'])->group(function () {
+    Route::get('dashboard', DashboardController::class)->name('dashboard');
+
+    Route::get('app', BusinessEntryController::class)->name('business.entry');
+
+    Volt::route('businesses/create', 'business.register')->name('businesses.create');
+
+    Volt::route('onboarding/{business}', 'business.settings')
+        ->middleware('onboarding.context')
+        ->name('business.onboarding');
+
+    Volt::route('invitations/{token}', 'invitations.show')
+        ->middleware('throttle:20,1')
+        ->name('invitations.show');
+});
+
+Route::middleware(['auth', 'verified', 'business.context'])->group(function () {
+    Route::get('app/{business}', BusinessDashboardController::class)
+        ->name('business.dashboard');
+
+    Volt::route('app/{business}/settings', 'business.settings')
+        ->name('business.settings');
+
+    Volt::route('app/{business}/team', 'business.team')
+        ->name('business.team');
+
+    Route::get('app/{business}/team/{businessUser}', TeamMemberController::class)
+        ->name('business.team.show');
+});
+
+Route::middleware(['auth', 'verified', 'super.admin'])->group(function () {
+    Route::get('platform', PlatformDashboardController::class)
+        ->name('platform.dashboard');
+
+    Volt::route('platform/businesses', 'platform.businesses')
+        ->name('platform.businesses');
+
+    Volt::route('platform/categories', 'platform.categories')
+        ->name('platform.categories');
 });
 
 require __DIR__.'/auth.php';

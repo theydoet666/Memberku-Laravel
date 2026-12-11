@@ -49,9 +49,23 @@
 
             <section class="rounded-xl border border-dashed border-neutral-300 bg-neutral-50 p-6 dark:border-neutral-700 dark:bg-neutral-900/50">
                 <p class="text-xs font-semibold uppercase tracking-[0.16em] text-neutral-500 dark:text-neutral-400">
-                    Membership
+                    Usaha &amp; membership
                 </p>
-                <h2 class="mt-2 text-base font-semibold">Belum ada membership aktif</h2>
+
+                @php
+                    $pendingBusinesses = $user->businesses()
+                        ->wherePivot('status', \App\Domain\Tenant\Enums\BusinessUserStatus::Active->value)
+                        ->where('businesses.status', \App\Domain\Tenant\Enums\BusinessStatus::Pending->value)
+                        ->orderBy('name')
+                        ->get();
+                @endphp
+
+                @if ($user->activeBusinesses()->exists() || $pendingBusinesses->isNotEmpty())
+                    <h2 class="mt-2 text-base font-semibold">Usaha Anda</h2>
+                @else
+                    <h2 class="mt-2 text-base font-semibold">Belum ada usaha atau membership</h2>
+                @endif
+
                 <p class="mt-2 text-sm leading-relaxed text-neutral-600 dark:text-neutral-400">
                     Membership per usaha, kartu digital, dan riwayat stamp akan tampil di sini.
                     Setiap usaha memiliki saldo dan riwayat yang terpisah.
@@ -72,6 +86,28 @@
                         @endforeach
                     </div>
                 @endif
+
+                @if ($pendingBusinesses->isNotEmpty())
+                    <div class="mt-4 space-y-2">
+                        @foreach ($pendingBusinesses as $business)
+                            <a
+                                href="{{ route('business.onboarding', $business) }}"
+                                class="flex items-center justify-between rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm font-medium text-amber-900 hover:border-amber-400 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-200"
+                            >
+                                <span>{{ $business->name }}</span>
+                                <span class="text-xs uppercase tracking-wide">Menunggu aktivasi</span>
+                            </a>
+                        @endforeach
+                    </div>
+                @endif
+
+                @unless ($user->isSuperAdmin())
+                    <div class="mt-6">
+                        <flux:button :href="route('businesses.create')" wire:navigate icon="plus">
+                            Daftarkan usaha
+                        </flux:button>
+                    </div>
+                @endunless
             </section>
         </div>
     </div>
