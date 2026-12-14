@@ -64,6 +64,12 @@ Route::middleware(['auth', 'verified', 'business.context'])->group(function () {
 
     Volt::route('app/{business}/members/{membership}', 'membership.show')
         ->name('business.members.show');
+
+    Volt::route('app/{business}/loyalty', 'loyalty.index')
+        ->name('business.loyalty.index');
+
+    Volt::route('app/{business}/loyalty/{program}', 'loyalty.show')
+        ->name('business.loyalty.show');
 });
 
 Route::middleware(['auth', 'verified', 'super.admin'])->group(function () {

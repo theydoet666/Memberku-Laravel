@@ -8,9 +8,11 @@ use App\Domain\Identity\Listeners\LogSuccessfulLogin;
 use App\Domain\Identity\Listeners\LogSuccessfulLogout;
 use App\Models\Business;
 use App\Models\BusinessUser;
+use App\Models\LoyaltyProgram;
 use App\Models\Membership;
 use App\Policies\BusinessPolicy;
 use App\Policies\BusinessUserPolicy;
+use App\Policies\LoyaltyProgramPolicy;
 use App\Policies\MembershipPolicy;
 use Illuminate\Auth\Events\Login;
 use Illuminate\Auth\Events\Logout;
@@ -38,6 +40,7 @@ class AppServiceProvider extends ServiceProvider
     {
         Gate::policy(Business::class, BusinessPolicy::class);
         Gate::policy(BusinessUser::class, BusinessUserPolicy::class);
+        Gate::policy(LoyaltyProgram::class, LoyaltyProgramPolicy::class);
         Gate::policy(Membership::class, MembershipPolicy::class);
 
         // Volt page components do not expose their mount() signature to the
@@ -45,6 +48,7 @@ class AppServiceProvider extends ServiceProvider
         // model's slug route key. Controller routes keep using the same lookup.
         Route::model('business', Business::class);
         Route::model('membership', Membership::class);
+        Route::model('program', LoyaltyProgram::class);
 
         Event::listen(Registered::class, CreateCustomerProfile::class);
         Event::listen(Verified::class, ActivateUserOnVerification::class);

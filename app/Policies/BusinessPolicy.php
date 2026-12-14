@@ -52,4 +52,14 @@ class BusinessPolicy
     {
         return $user->hasBusinessPermission($business, Permission::ReportView);
     }
+
+    public function viewLoyalty(User $user, Business $business): bool
+    {
+        return $user->hasBusinessPermission($business, Permission::LoyaltyView);
+    }
+
+    public function manageLoyalty(User $user, Business $business): bool
+    {
+        return $user->hasBusinessPermission($business, Permission::LoyaltyManage);
+    }
 }

@@ -56,7 +56,7 @@ composer show -a laravel/framework
 | 02 | Identity, Authentication & Authorization | **Selesai** |
 | 03 | Tenant & Super Admin | **Selesai** |
 | 04 | Customer & Membership | **Selesai** |
-| 05 | Loyalty Program & Stamp Rules | Belum dimulai |
+| 05 | Loyalty Program & Stamp Rules | **Selesai** |
 | 06 | Transactions & Stamp Engine | Belum dimulai |
 | 07 | Rewards & Redemption | Belum dimulai |
 | 08 | Customer Experience & Notifications | Belum dimulai |
@@ -236,3 +236,44 @@ npm run build                 # built (empty chunk warning only)
 - `joinByStaff` hanya mendaftarkan akun yang sudah terdaftar; tidak membuat akun baru.
 - Status `cancelled` bersifat terminal; `expired` dapat diaktifkan kembali oleh staff berwenang.
 - Fitur loyalty program, transaksi, reward, dan laporan belum dimulai (Phase 05+).
+
+---
+
+## Phase 05 — Loyalty Program & Stamp Rules
+
+**Status:** Selesai  
+**Tanggal:** 14 Desember 2026
+
+| # | Item | Bukti | Status |
+|---|---|---|---|
+| 1 | CRUD program loyalitas per usaha | `LoyaltyProgramService`, `loyalty.index` / `loyalty.show`; route `business.loyalty.*` | [x] |
+| 2 | Status `draft`, `active`, `paused`, `ended` + transisi | Enum `ProgramStatus`, `allowedTransitions()`, `changeStatus` | [x] |
+| 3 | Periode aktif, timezone, mode kedaluwarsa stamp | Kolom `starts_at`, `ends_at`, `timezone`, `expiry_mode`, `expiry_days`, `expiry_at` + validasi | [x] |
+| 4 | Mode akumulasi `reset_on_reward` / `deduct_cost` | Enum `AccumulationMode`; pilihan di UI dan validasi service | [x] |
+| 5 | Aturan `per_transaction`, `amount_threshold`, `item_based` | Enum `RuleType`, `loyalty_stamp_rules`, editor aturan + validasi per tipe | [x] |
+| 6 | Manual adjustment bukan tipe aturan | Didokumentasikan di `docs/LOYALTY.md`; operasi ledger + alasan wajib pada Phase 06 | [x] |
+| 7 | Minimum nominal, cap, rounding, stacking, prioritas | Kolom program/aturan, enum `RoundingMode`/`StackingMode`, evaluator + validasi konflik | [x] |
+| 8 | Masa berlaku aturan | `valid_from` / `valid_until`; aturan di luar rentang diabaikan evaluator | [x] |
+| 9 | Versioning/snapshot agar transaksi lampau aman | `loyalty_program_versions` immutable; versi baru saat aktivasi/perubahan non-draft | [x] |
+| 10 | Pratinjau program & kartu stamp | `loyalty.show` memanggil `StampRuleEvaluator` server-side; tidak menulis data | [x] |
+| 11 | Validasi konflik program tumpang tindih | Service menolak stacking berbeda / prioritas program atau aturan duplikat | [x] |
+| 12 | Perhitungan tidak di client | `StampRuleEvaluator` pure PHP + bcmath; UI hanya mengirim nominal/kode item | [x] |
+| 13 | Test tiap tipe aturan, batas minimum, kelipatan & rounding, cap, stacking, aturan nonaktif/kedaluwarsa, isolasi tenant | `tests/Feature/Loyalty/StampRuleEvaluatorTest.php`, `LoyaltyProgramServiceTest.php`, `LoyaltyHttpTest.php` | [x] |
+| 14 | Dokumentasi + contoh coffee shop, barbershop, laundry, restoran | `docs/LOYALTY.md`; README, DATABASE, ERD, role matrix, TECHNICAL_DECISIONS diperbarui | [x] |
+
+### Command dan hasil aktual
+
+```powershell
+php artisan migrate --force   # 3 migration Phase 05 DONE
+php artisan test              # 213 passed (602 assertions)
+vendor/bin/pint --test        # passed
+npm run build                 # built (empty chunk warning only)
+```
+
+### Catatan
+
+- Phase 05 berhenti pada konfigurasi + evaluator. Wallet, ledger, earn saat transaksi, expiry job, reward, dan redemption belum dibuat.
+- Snapshot program/aturan disimpan sebagai JSON immutable; transaksi Phase 06 wajib menyalin snapshot tersebut.
+- Expiry per lot untuk `deduct_cost` diputuskan memakai `stamp_lot_consumptions` pada Phase 06 (lihat `TECHNICAL_DECISIONS.md`).
+- Program `ended` bersifat terminal dan tidak dapat diubah/dihapus; hanya `draft` yang boleh dihapus.
+- `loyalty.view` untuk owner/manager/staff; `loyalty.manage` hanya owner/manager. Resource tenant lain menghasilkan 404.

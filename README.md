@@ -2,7 +2,7 @@
 
 Platform **Membership & Loyalty Multi-Usaha** (SaaS multi-tenant) berbasis Laravel + MySQL, dengan UI Blade/Livewire + Tailwind.
 
-> Status: **Phase 04 — Customer & Membership selesai.** Profil customer, join membership (mandiri/staff), nomor member per usaha, status + histori, kartu digital, dan QR identitas sudah tersedia. Loyalty/stamp dimulai pada Phase 05.
+> Status: **Phase 05 — Loyalty Program & Stamp Rules selesai.** CRUD program loyalitas per usaha, aturan stamp (per transaksi, kelipatan nominal, item), versioning/snapshot, pratinjau kartu stamp, dan evaluator server-side sudah tersedia. Wallet, ledger transaksi, dan reward baru dimulai Phase 06.
 
 ## Stack
 
@@ -31,6 +31,7 @@ Platform **Membership & Loyalty Multi-Usaha** (SaaS multi-tenant) berbasis Larav
 | [`docs/TECHNICAL_DECISIONS.md`](docs/TECHNICAL_DECISIONS.md) | Keputusan stack, arsitektur, tenant isolation, testing |
 | [`docs/ONBOARDING.md`](docs/ONBOARDING.md) | Alur onboarding usaha, status tenant, undangan staff, area platform |
 | [`docs/MEMBERSHIP.md`](docs/MEMBERSHIP.md) | Alur customer, join membership, nomor member, status + histori, kartu & QR identitas |
+| [`docs/LOYALTY.md`](docs/LOYALTY.md) | Program loyalitas, aturan stamp, stacking, versioning, dan contoh konfigurasi |
 | [`docs/ROLE_PERMISSION_MATRIX.md`](docs/ROLE_PERMISSION_MATRIX.md) | Matrix role tenant/platform, permission, dan enforcement |
 | [`docs/PHASE_CHECKLIST.md`](docs/PHASE_CHECKLIST.md) | Checklist & status tiap phase |
 
@@ -103,6 +104,8 @@ Buka `http://localhost:8000`. Health check tersedia di `/up`.
 | GET | `/app/{business:slug}/members` | Anggota dengan `membership.view`; daftar + pencarian member |
 | GET | `/app/{business:slug}/members/scan` | Anggota dengan `membership.view`; lookup kode QR |
 | GET | `/app/{business:slug}/members/{membership}` | Anggota dengan `membership.view`; detail + ubah status |
+| GET | `/app/{business:slug}/loyalty` | Anggota dengan `loyalty.view`; daftar + buat program |
+| GET | `/app/{business:slug}/loyalty/{program}` | Anggota dengan `loyalty.view`; aturan, status, pratinjau (tulis butuh `loyalty.manage`) |
 | GET | `/join/{business:slug}` | Akun terverifikasi; join membership / lihat existing |
 | GET | `/my/memberships/{membership}` | Pemilik membership; kartu member digital |
 | GET | `/invitations/{token}` | Akun yang dituju undangan staff |
@@ -141,7 +144,7 @@ app/
 ├─ Http/              # controller, middleware
 ├─ Livewire/          # action/component Livewire
 ├─ Models/
-├─ Policies/          # BusinessPolicy, BusinessUserPolicy, MembershipPolicy
+├─ Policies/          # BusinessPolicy, BusinessUserPolicy, MembershipPolicy, LoyaltyProgramPolicy
 ├─ Providers/
 resources/views/      # landing, dashboard, business, platform, auth (Volt), error pages
 routes/               # web, auth, console
@@ -156,6 +159,7 @@ docs/                 # dokumentasi produk & teknis
 - Phase 02 menambah tabel `customer_profiles`, `businesses`, `business_users`, dan `activity_logs`, serta kolom `users.phone`, `users.status`, dan `users.platform_role`.
 - Phase 03 menambah tabel `business_categories` dan `business_invitations`, kolom pengaturan nomor member/branding pada `businesses`, serta UI onboarding, tim, dan area platform. Detail alur ada di [`docs/ONBOARDING.md`](docs/ONBOARDING.md).
 - Phase 04 menambah tabel `memberships`, `membership_status_histories`, dan `membership_cards`, kolom `businesses.member_number_sequence`, serta UI join, daftar member, scan, dan kartu digital. Detail alur ada di [`docs/MEMBERSHIP.md`](docs/MEMBERSHIP.md).
+- Phase 05 menambah tabel `loyalty_programs`, `loyalty_stamp_rules`, dan `loyalty_program_versions`, UI program loyalitas, serta `StampRuleEvaluator`. Perhitungan stamp belum terhubung ke transaksi; detail ada di [`docs/LOYALTY.md`](docs/LOYALTY.md).
 - Slug usaha unik global (termasuk soft-delete). Status usaha hanya dapat diubah super admin dan selalu diaudit.
 - Undangan staff memakai token hash SHA-256, sekali pakai, berlaku 7 hari. Role `owner` tidak dapat diundang atau dinonaktifkan.
 - Jangan commit `.env` atau kredensial. Gunakan `.env.example`.

@@ -87,6 +87,15 @@
                             >Members</flux:navlist.item>
                         @endif
 
+                        @if ($currentBusiness->isActive() && $navUser->hasBusinessPermission($currentBusiness, \App\Domain\Tenant\Enums\Permission::LoyaltyView))
+                            <flux:navlist.item
+                                icon="star"
+                                :href="route('business.loyalty.index', $currentBusiness)"
+                                :current="request()->routeIs('business.loyalty*')"
+                                wire:navigate
+                            >Program loyalitas</flux:navlist.item>
+                        @endif
+
                         @if ($navUser->hasBusinessPermission($currentBusiness, \App\Domain\Tenant\Enums\Permission::BusinessUpdate))
                             <flux:navlist.item
                                 icon="cog-6-tooth"

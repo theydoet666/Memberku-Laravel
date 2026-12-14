@@ -121,8 +121,11 @@ Aturan:
 | Idempotency | Tabel `idempotency_keys` unik per `(business_id, scope, key)` + hash payload; simpan referensi hasil |
 | Double earn | Unique source reference (mis. `(transaction_id, type)`) + idempotency |
 | Expiry | Config per program; ledger earn menyimpan `expires_at`; job idempotent membuat ledger `expire` |
+| Versioning program | Phase 05: `loyalty_program_versions` menyimpan snapshot JSON immutable program + aturan; versi baru saat aktivasi dan setiap perubahan saat status bukan `draft` |
+| Konflik program | Program aktif yang periodenya tumpang tindih hanya boleh memakai `stacking_mode` sama + `priority` berbeda; stacking `priority` mewajibkan prioritas aturan unik |
+| Manual adjustment | Bukan tipe aturan earn; operasi ledger Phase 06 dengan izin `loyalty.manage` + alasan wajib |
 
-**Open design (Phase 05/06):** Baseline `docs/database_schema.sql` menyimpan `expires_at` pada ledger `earn`, tetapi belum menyimpan sisa stamp per lot. Untuk `deduct_cost` + expiry yang akurat, diperlukan tabel konsumsi lot (`stamp_lot_consumptions`) atau kolom `remaining_stamps` pada ledger earn. Skema final akan diajukan sebelum Phase 06 â€” tidak dikarang di Phase 00.
+**Keputusan Phase 06 untuk expiry per lot:** `deduct_cost` + expiry yang akurat memerlukan tabel `stamp_lot_consumptions` (atau `remaining_stamps` pada ledger `earn`). Keputusan Phase 05: tambahkan `stamp_lot_consumptions` pada migration Phase 06; Phase 05 tidak membuat tabel/LOGIKA expiry. Ini menutup open design sebelumnya tanpa mengarang skema di phase yang salah.
 
 **Mode program:** `reset_on_reward` **atau** `deduct_cost`, dipilih eksplisit per program/reward. Satu redemption tidak menjalankan keduanya.
 

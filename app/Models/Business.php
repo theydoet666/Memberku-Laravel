@@ -69,6 +69,11 @@ class Business extends Model
         return $this->hasMany(Membership::class);
     }
 
+    public function loyaltyPrograms(): HasMany
+    {
+        return $this->hasMany(LoyaltyProgram::class);
+    }
+
     public function users(): BelongsToMany
     {
         return $this->belongsToMany(User::class, 'business_users')

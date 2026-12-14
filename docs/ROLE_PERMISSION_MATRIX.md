@@ -85,7 +85,7 @@ Undangan staff memakai token acak yang disimpan sebagai hash SHA-256, berlaku 7 
 | Tenant context | `ResolveBusinessContext` + `BusinessContextResolver` | Validasi `business_users` aktif pada usaha `active`; simpan usaha di session sebagai hint saja |
 | Onboarding context | `ResolveOnboardingContext` | Hanya owner aktif pada usaha `pending`/`active`; `suspended`/`archived` ditolak |
 | Platform context | `EnsureSuperAdmin` | Hanya `platform_role = super_admin`, tercatat di audit |
-| Policy | `BusinessPolicy`, `BusinessUserPolicy` | Authorization per resource |
+| Policy | `BusinessPolicy`, `BusinessUserPolicy`, `LoyaltyProgramPolicy` | Authorization per resource |
 | Query scoping | `BusinessContext::owns()` + route binding | Resource tenant lain → 403/404, bukan data |
 | Service | `BusinessService`, `BusinessUserService`, `BusinessInvitationService` | Pemeriksaan status usaha + policy sebelum perubahan profil, role, undangan, dan status |
 | Database | unique `(business_id, user_id)`, unique `businesses.slug`, unique `business_invitations.token_hash` | Cegah duplikasi membership, slug global, dan token ganda |
@@ -115,13 +115,21 @@ Undangan staff memakai token acak yang disimpan sebagai hash SHA-256, berlaku 7 
 | `membership.joined` | Customer bergabung menjadi member (metadata `source`, `member_number`, `card_id`) |
 | `membership.status_changed` | Status membership berubah (metadata `from`, `to`, `reason`) |
 | `customer.profile_updated` | Profil customer diubah (birth date, gender, alamat, consent) |
+| `loyalty.program_created` | Program loyalitas dibuat |
+| `loyalty.program_updated` | Pengaturan program diubah |
+| `loyalty.program_status_changed` | Status program berubah (metadata `from`, `to`) |
+| `loyalty.program_deleted` | Program draf dihapus |
+| `loyalty.rule_created` | Aturan stamp ditambahkan |
+| `loyalty.rule_updated` | Aturan stamp diubah |
+| `loyalty.rule_deleted` | Aturan stamp dihapus |
 
 Metadata audit tidak boleh memuat password, raw token QR, session, OTP, atau data pribadi berlebihan.
 
-## 8. Batas Phase 04
+## 8. Batas Phase 05
 
-- Onboarding, pengaturan tenant, tim, undangan staff, area platform, customer profile, dan membership (join, nomor member, status + histori, kartu + QR) sudah tersedia.
+- Onboarding, pengaturan tenant, tim, undangan staff, area platform, customer profile, membership (join, nomor member, status + histori, kartu + QR), dan program loyalitas + aturan stamp sudah tersedia.
 - Role `owner` tidak dapat diundang atau dinonaktifkan; kepemilikan tunggal dijaga service.
 - Status usaha hanya dapat diubah super admin dan selalu diaudit.
-- Permission `loyalty`, `transaction`, `reward`, dan `report` baru berupa matrix; implementasi fitur mengikuti phase masing-masing.
-- Kartu digital menampilkan identitas member saja; saldo stamp, riwayat transaksi, dan reward belum tersedia (Phase 05+).
+- `loyalty.view` membuka daftar dan detail program untuk owner, manager, dan staff. `loyalty.manage` (owner/manager) diperlukan untuk CRUD program, aturan, dan perubahan status; service memeriksa ulang izin ini.
+- Permission `transaction`, `reward`, dan `report` baru berupa matrix; implementasi fitur mengikuti phase masing-masing.
+- Kartu digital menampilkan identitas member saja; saldo stamp, riwayat transaksi, dan reward belum tersedia (Phase 06+).
