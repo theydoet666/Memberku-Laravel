@@ -5,6 +5,8 @@ namespace App\Domain\Membership;
 use App\Domain\Audit\ActivityLogger;
 use App\Domain\Membership\Enums\MembershipSource;
 use App\Domain\Membership\Enums\MembershipStatus;
+use App\Domain\Notifications\Enums\NotificationType;
+use App\Domain\Notifications\NotificationService;
 use App\Models\Business;
 use App\Models\Membership;
 use App\Models\MembershipCard;
@@ -17,7 +19,10 @@ use Illuminate\Validation\ValidationException;
 
 class MembershipService
 {
-    public function __construct(private ActivityLogger $logger) {}
+    public function __construct(
+        private ActivityLogger $logger,
+        private NotificationService $notifications,
+    ) {}
 
     /**
      * Join a customer to an active business. The operation is idempotent: a
@@ -150,7 +155,7 @@ class MembershipService
             ]);
         }
 
-        return DB::transaction(function () use ($business, $membership, $target, $actor, $reason): Membership {
+        $updated = DB::transaction(function () use ($business, $membership, $target, $actor, $reason): Membership {
             $locked = Membership::query()->whereKey($membership->getKey())->lockForUpdate()->firstOrFail();
             $previous = $locked->status;
 
@@ -176,6 +181,31 @@ class MembershipService
 
             return $locked->refresh();
         });
+
+        $this->notifyStatusChanged($updated, $business, $target);
+
+        return $updated;
+    }
+
+    private function notifyStatusChanged(Membership $membership, Business $business, MembershipStatus $target): void
+    {
+        $customer = $membership->customer;
+
+        if ($customer === null) {
+            return;
+        }
+
+        $this->notifications->dispatch(
+            $customer,
+            NotificationType::MembershipStatusChanged,
+            'Status keanggotaan diperbarui',
+            'Status keanggotaan Anda di '.($business->name ?? 'usaha').' kini '.$target->label().'.',
+            $business,
+            [
+                'member_number' => $membership->member_number,
+                'status' => $target->value,
+            ],
+        );
     }
 
     /**
@@ -220,7 +250,9 @@ class MembershipService
             ->orderBy('id')
             ->chunkById(100, function ($memberships) use (&$expired): void {
                 foreach ($memberships as $membership) {
-                    DB::transaction(function () use ($membership): void {
+                    $affected = null;
+
+                    DB::transaction(function () use ($membership, &$affected): void {
                         $locked = Membership::query()->whereKey($membership->getKey())->lockForUpdate()->first();
 
                         if ($locked === null || $locked->status !== MembershipStatus::Active) {
@@ -243,7 +275,13 @@ class MembershipService
                             'to' => MembershipStatus::Expired->value,
                             'reason' => 'Tanggal berlaku berakhir',
                         ]);
+
+                        $affected = $locked;
                     });
+
+                    if ($affected !== null) {
+                        $this->notifyStatusChanged($affected, $affected->business, MembershipStatus::Expired);
+                    }
 
                     $expired++;
                 }

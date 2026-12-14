@@ -34,7 +34,8 @@ erDiagram
     LOYALTY_WALLETS ||--o{ REWARD_REDEMPTIONS : charges
     REWARD_REDEMPTIONS ||--o| REDEMPTION_TOKENS : validates
     REWARD_REDEMPTIONS ||--o{ STAMP_LEDGERS : links
-    MEMBERSHIPS ||--o{ NOTIFICATIONS : receives
+    USERS ||--o{ NOTIFICATIONS : receives
+    BUSINESSES ||--o{ NOTIFICATIONS : context
     USERS ||--o{ ACTIVITY_LOGS : performs
     BUSINESSES ||--o{ ACTIVITY_LOGS : scopes
 ```
@@ -58,3 +59,4 @@ erDiagram
 - `idempotency_keys` mendeduplikasi create/complete/void/refund/adjustment per usaha dan scope.
 - `loyalty_rewards` adalah katalog hadiah.
 - `reward_redemptions` dan `redemption_tokens` mengelola penukaran staff/QR; `reward_redemptions` juga tertaut ke `loyalty_wallets` (yang dipotong) dan `stamp_ledgers` via `redemption_id` untuk reversal.
+- `notifications` diterima oleh `users` (penerima) dan dapat membawa konteks `businesses` (nullable) bila berasal dari usaha tertentu.

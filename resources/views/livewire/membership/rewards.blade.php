@@ -266,6 +266,19 @@ new #[Layout('components.layouts.app')] class extends Component {
                         </div>
                     </dl>
 
+                    @if ($eligibility['stamp_cost'] > 0)
+                        @php($progress = min(100, (int) round(($eligibility['balance'] / $eligibility['stamp_cost']) * 100)))
+                        <div class="mt-3">
+                            <div class="flex items-center justify-between text-xs text-neutral-500 dark:text-neutral-400">
+                                <span>Progres stamp</span>
+                                <span>{{ $eligibility['balance'] }} / {{ $eligibility['stamp_cost'] }}</span>
+                            </div>
+                            <div class="mt-1 h-2 w-full overflow-hidden rounded-full bg-neutral-200 dark:bg-neutral-700" role="progressbar" aria-valuenow="{{ $progress }}" aria-valuemin="0" aria-valuemax="100" aria-label="Progres stamp menuju reward {{ $reward->name }}">
+                                <div class="h-full rounded-full bg-indigo-500 transition-all" style="width: {{ $progress }}%"></div>
+                            </div>
+                        </div>
+                    @endif
+
                     @if ($eligibility['eligible'])
                         <p class="mt-3 rounded-lg bg-emerald-50 px-3 py-2 text-xs font-medium text-emerald-800 dark:bg-emerald-500/10 dark:text-emerald-200">
                             Memenuhi syarat · akan memotong {{ $eligibility['stamps_to_charge'] }} stamp.

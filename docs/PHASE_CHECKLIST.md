@@ -59,7 +59,7 @@ composer show -a laravel/framework
 | 05 | Loyalty Program & Stamp Rules | **Selesai** |
 | 06 | Transactions & Stamp Engine | **Selesai** |
 | 07 | Rewards & Redemption | **Selesai** |
-| 08 | Customer Experience & Notifications | Belum dimulai |
+| 08 | Customer Experience & Notifications | **Selesai** |
 | 09 | Reports, Import/Export & Audit | Belum dimulai |
 | 10 | SaaS Subscription & Platform Operations | Belum dimulai |
 | 11 | Security Hardening & Production Launch | Belum dimulai |
@@ -363,3 +363,45 @@ npm run build                 # built (empty chunk warning only)
 - Mode efektif = `reward.redemption_mode ?? program.accumulation_mode`; `reset_on_reward` memotong seluruh saldo siklus.
 - Pembatalan `confirmed` mengembalikan stamp (ledger `reversal`), mengembalikan stok, dan menghapus tautan `stamp_lot_consumptions` dari ledger redeem/reset; `fulfilled` tidak dapat dibatalkan.
 - Laporan/notifikasi/PWA tetap Phase 08+.
+
+---
+
+## Phase 08 — Customer Experience & Notifications
+
+**Status:** Selesai
+**Tanggal:** 14 Desember 2026
+
+| # | Item | Bukti | Status |
+|---|---|---|---|
+| 1 | Tabel `notifications` + index `(user_id, read_at, created_at)` | Migration `..._000016`; `Notification` model + factory | [x] |
+| 2 | Preferensi notifikasi JSON per akun | Migration `..._000017`; `NotificationPreferences` value object + cast `array` di `User` | [x] |
+| 3 | Enum kategori notifikasi | `NotificationType` (7 kategori, label + `categories()`) | [x] |
+| 4 | Service dispatch in-app + email | `NotificationService::dispatch()` menghormati preferensi; `CustomerNotification` (channel `mail`) | [x] |
+| 5 | Hook transaksi selesai | `TransactionService::complete` → `transaction_completed` (hanya saat baru + `totalStamps > 0`) | [x] |
+| 6 | Hook status membership | `MembershipService::changeStatus` + `expireDue` → `membership_status_changed` | [x] |
+| 7 | Hook penukaran | `RedemptionService` → `redemption_confirmed/fulfilled/cancelled/expired` | [x] |
+| 8 | Hook stamp kedaluwarsa | `StampExpiryService::expireLot` → `stamps_expired` | [x] |
+| 9 | Halaman daftar notifikasi + filter + tandai baca | Volt `notifications.index`; route `/notifications` | [x] |
+| 10 | Halaman pengaturan notifikasi (privasi) | Volt `settings.notifications`; route `/settings/notifications` | [x] |
+| 11 | Badge unread di sidebar | `unreadNotificationsCount()` + item "Notifikasi" | [x] |
+| 12 | Stamp progress & kedaluwarsa terdekat | `LoyaltyWallet::nextExpiry()` di `membership.history`; progress bar di `membership.rewards` | [x] |
+| 13 | PWA manifest + theme-color | `public/manifest.webmanifest`, `public/icons/icon.svg`, `<link rel="manifest">` di `partials/head.blade.php` | [x] |
+| 14 | Otorisasi hanya pemilik | `NotificationPolicy` + `Route::model('notification', ...)` + query scoped | [x] |
+| 15 | Test | 31 test Phase 08; total suite 316 passed / 922 assertions | [x] |
+| 16 | Dokumentasi | `docs/NOTIFICATIONS.md`, `docs/CUSTOMER_UX_CHECKLIST.md`; README, DATABASE, ERD, role matrix, TECHNICAL_DECISIONS diperbarui | [x] |
+
+### Command dan hasil aktual
+
+```powershell
+php artisan migrate --force   # 2 migration Phase 08 DONE
+php artisan test              # 316 passed (922 assertions)
+vendor/bin/pint --test        # passed
+npm run build                 # built (empty chunk warning only)
+```
+
+### Catatan
+
+- Dispatch notifikasi dipanggil sinkron (bukan `DB::afterCommit`) karena callback `afterCommit` tidak dieksekusi saat test memakai trait `DatabaseTransactions`; baris notifikasi ditulis atomik di dalam transaksi domain dan email memakai `MAIL_MAILER=array` saat test.
+- Tidak ada saldo stamp global lintas usaha; nama usaha selalu tampil pada kartu, histori, dan body notifikasi.
+- Service worker offline caching penuh, web push, preferensi per usaha, dan digest ditunda (Phase 09+/khusus).
+- Laporan/import-export tetap Phase 09.

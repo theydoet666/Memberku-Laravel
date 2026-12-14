@@ -2,7 +2,7 @@
 
 Platform **Membership & Loyalty Multi-Usaha** (SaaS multi-tenant) berbasis Laravel + MySQL, dengan UI Blade/Livewire + Tailwind.
 
-> Status: **Phase 07 — Rewards & Redemption selesai.** Katalog reward per program, kelayakan, penukaran staff, QR redemption sekali pakai (hash SHA-256, TTL 2 menit), lock wallet/stok/token, mode `deduct_cost`/`reset_on_reward`, limit per member, pembatalan + reversal, dan audit tersedia. Laporan/notifikasi/PWA belum dimulai (Phase 08+).
+> Status: **Phase 08 — Customer Experience & Notifications selesai.** Dashboard membership lintas usaha, kartu digital, stamp progress + kedaluwarsa, katalog/penukaran reward, QR redemption, serta notifikasi in-app + email (preferensi per kategori) tersedia. PWA manifest + theme-color aktif. Laporan/import-export belum dimulai (Phase 09+).
 
 ## Stack
 
@@ -34,6 +34,8 @@ Platform **Membership & Loyalty Multi-Usaha** (SaaS multi-tenant) berbasis Larav
 | [`docs/LOYALTY.md`](docs/LOYALTY.md) | Program loyalitas, aturan stamp, stacking, versioning, dan contoh konfigurasi |
 | [`docs/TRANSACTIONS.md`](docs/TRANSACTIONS.md) | Transaksi, status, wallet, ledger, expiry, reversal, adjustment, command |
 | [`docs/REWARDS.md`](docs/REWARDS.md) | Reward, kelayakan, penukaran staff & QR, pembatalan/reversal, command |
+| [`docs/NOTIFICATIONS.md`](docs/NOTIFICATIONS.md) | Notifikasi in-app + email, preferensi, kategori, keamanan |
+| [`docs/CUSTOMER_UX_CHECKLIST.md`](docs/CUSTOMER_UX_CHECKLIST.md) | QA checklist manual responsive & aksesibilitas konsumen |
 | [`docs/ROLE_PERMISSION_MATRIX.md`](docs/ROLE_PERMISSION_MATRIX.md) | Matrix role tenant/platform, permission, dan enforcement |
 | [`docs/PHASE_CHECKLIST.md`](docs/PHASE_CHECKLIST.md) | Checklist & status tiap phase |
 
@@ -119,6 +121,8 @@ Buka `http://localhost:8000`. Health check tersedia di `/up`.
 | GET | `/my/memberships/{membership}` | Pemilik membership; kartu member digital |
 | GET | `/my/memberships/{membership}/history` | Pemilik membership; riwayat transaksi + stamp |
 | GET | `/my/memberships/{membership}/rewards` | Pemilik membership; katalog reward + minta/terbitkan QR |
+| GET | `/notifications` | Akun terverifikasi; daftar notifikasi + tandai baca |
+| GET | `/settings/notifications` | Akun terverifikasi; preferensi notifikasi (email/in-app per kategori) |
 | GET | `/invitations/{token}` | Akun yang dituju undangan staff |
 | GET | `/platform` | `super_admin` + audit `platform.admin.access` |
 | GET | `/platform/businesses` | `super_admin`; kelola status usaha |
@@ -187,6 +191,7 @@ docs/                 # dokumentasi produk & teknis
 - Phase 05 menambah tabel `loyalty_programs`, `loyalty_stamp_rules`, dan `loyalty_program_versions`, UI program loyalitas, serta `StampRuleEvaluator`. Perhitungan stamp belum terhubung ke transaksi; detail ada di [`docs/LOYALTY.md`](docs/LOYALTY.md).
 - Phase 06 menambah tabel `transactions`, `transaction_items`, `loyalty_wallets`, `stamp_ledgers`, `stamp_lot_consumptions`, dan `idempotency_keys`, UI transaksi, wallet/member history, serta command expiry/reconciliation. Detail ada di [`docs/TRANSACTIONS.md`](docs/TRANSACTIONS.md).
 - Phase 07 menambah tabel `loyalty_rewards`, `reward_redemptions`, dan `redemption_tokens`, kolom `businesses.redemption_number_sequence` serta `stamp_ledgers.redemption_id`, UI reward/penukaran/katalog customer, dan command kedaluwarsa penukaran. Detail ada di [`docs/REWARDS.md`](docs/REWARDS.md).
+- Phase 08 menambah tabel `notifications` dan kolom `users.notification_preferences`, notifikasi in-app + email untuk event bisnis, preferensi per kategori, stamp progress/kedaluwarsa, dan PWA manifest. Detail ada di [`docs/NOTIFICATIONS.md`](docs/NOTIFICATIONS.md).
 - Slug usaha unik global (termasuk soft-delete). Status usaha hanya dapat diubah super admin dan selalu diaudit.
 - Undangan staff memakai token hash SHA-256, sekali pakai, berlaku 7 hari. Role `owner` tidak dapat diundang atau dinonaktifkan.
 - Jangan commit `.env` atau kredensial. Gunakan `.env.example`.

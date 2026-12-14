@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Domain\Identity\Enums\PlatformRole;
 use App\Domain\Identity\Enums\UserStatus;
+use App\Domain\Notifications\NotificationPreferences;
 use App\Domain\Tenant\Enums\BusinessStatus;
 use App\Domain\Tenant\Enums\BusinessUserStatus;
 use App\Domain\Tenant\Enums\Permission;
@@ -58,6 +59,7 @@ class User extends Authenticatable implements MustVerifyEmail
             'password' => 'hashed',
             'status' => UserStatus::class,
             'platform_role' => PlatformRole::class,
+            'notification_preferences' => 'array',
         ];
     }
 
@@ -97,6 +99,21 @@ class User extends Authenticatable implements MustVerifyEmail
     public function memberships(): HasMany
     {
         return $this->hasMany(Membership::class, 'customer_id');
+    }
+
+    public function notifications(): HasMany
+    {
+        return $this->hasMany(Notification::class);
+    }
+
+    public function unreadNotificationsCount(): int
+    {
+        return $this->notifications()->unread()->count();
+    }
+
+    public function notificationPreferences(): NotificationPreferences
+    {
+        return NotificationPreferences::fromArray($this->notification_preferences);
     }
 
     public function membershipAt(Business|int $business): ?Membership

@@ -8,6 +8,8 @@ use App\Domain\Loyalty\Enums\LedgerEntryType;
 use App\Domain\Loyalty\Enums\WalletStatus;
 use App\Domain\Loyalty\StampExpiryService;
 use App\Domain\Loyalty\StampWalletService;
+use App\Domain\Notifications\Enums\NotificationType;
+use App\Domain\Notifications\NotificationService;
 use App\Domain\Rewards\Enums\RedemptionStatus;
 use App\Domain\Transactions\IdempotencyService;
 use App\Models\Business;
@@ -36,6 +38,7 @@ class RedemptionService
         private StampWalletService $wallets,
         private StampExpiryService $expiry,
         private IdempotencyService $idempotency,
+        private NotificationService $notifications,
     ) {}
 
     /**
@@ -357,6 +360,19 @@ class RedemptionService
                         'channel' => 'staff',
                     ]);
 
+                    $customer = $lockedMembership->customer;
+
+                    if ($customer !== null) {
+                        $this->notifyRedemption(
+                            NotificationType::RedemptionConfirmed,
+                            $customer,
+                            $business,
+                            $redemption,
+                            'Penukaran "'.$lockedReward->name.'" Anda telah dikonfirmasi. '.$charged.' stamp dipotong.',
+                            ['stamps_charged' => $charged],
+                        );
+                    }
+
                     return $redemption->refresh()->load(['reward', 'membership', 'wallet']);
                 });
             },
@@ -478,6 +494,19 @@ class RedemptionService
                         'channel' => 'qr',
                     ]);
 
+                    $customer = $lockedMembership->customer;
+
+                    if ($customer !== null) {
+                        $this->notifyRedemption(
+                            NotificationType::RedemptionConfirmed,
+                            $customer,
+                            $business,
+                            $redemption,
+                            'Penukaran "'.$lockedReward->name.'" Anda telah dikonfirmasi. '.$charged.' stamp dipotong.',
+                            ['stamps_charged' => $charged],
+                        );
+                    }
+
                     return $redemption->refresh()->load(['reward', 'membership', 'wallet', 'token']);
                 });
             },
@@ -528,6 +557,18 @@ class RedemptionService
                         'redemption_id' => $locked->getKey(),
                         'redemption_number' => $locked->redemption_number,
                     ]);
+
+                    $customer = $locked->membership?->customer;
+
+                    if ($customer !== null) {
+                        $this->notifyRedemption(
+                            NotificationType::RedemptionFulfilled,
+                            $customer,
+                            $business,
+                            $locked,
+                            'Penukaran "'.($locked->reward?->name ?? 'reward').'" Anda telah diserahkan.',
+                        );
+                    }
 
                     return $locked->refresh()->load(['reward', 'membership', 'token']);
                 });
@@ -653,6 +694,20 @@ class RedemptionService
                         'reason' => $reason,
                     ]);
 
+                    $customer = $locked->membership?->customer;
+
+                    if ($customer !== null) {
+                        $this->notifyRedemption(
+                            NotificationType::RedemptionCancelled,
+                            $customer,
+                            $business,
+                            $locked,
+                            'Penukaran "'.($locked->reward?->name ?? 'reward').'" Anda telah dibatalkan. '
+                                .$stampsToRestore.' stamp dikembalikan.',
+                            ['stamps_restored' => $stampsToRestore],
+                        );
+                    }
+
                     return $locked->refresh()->load(['reward', 'membership', 'token']);
                 });
             },
@@ -715,7 +770,9 @@ class RedemptionService
             ->orderBy('id')
             ->chunkById(100, function ($tokens) use (&$expired): void {
                 foreach ($tokens as $token) {
-                    DB::transaction(function () use ($token, &$expired): void {
+                    $affected = null;
+
+                    DB::transaction(function () use ($token, &$expired, &$affected): void {
                         $lockedToken = RedemptionToken::query()
                             ->whereKey($token->getKey())
                             ->lockForUpdate()
@@ -746,8 +803,24 @@ class RedemptionService
                             'redemption_number' => $redemption->redemption_number,
                         ]);
 
+                        $affected = $redemption;
                         $expired++;
                     });
+
+                    if ($affected !== null) {
+                        $customer = $affected->membership?->customer;
+
+                        if ($customer !== null) {
+                            $this->notifyRedemption(
+                                NotificationType::RedemptionExpired,
+                                $customer,
+                                $affected->business,
+                                $affected,
+                                'Penukaran "'.($affected->reward?->name ?? 'reward').'" Anda telah kedaluwarsa. '
+                                    .'Terbitkan ulang token bila masih ingin menukar.',
+                            );
+                        }
+                    }
                 }
             });
 
@@ -815,6 +888,30 @@ class RedemptionService
         $reward->forceFill([
             'redeemed_quantity' => (int) $reward->redeemed_quantity + 1,
         ])->save();
+    }
+
+    /**
+     * Notify the customer after the transaction commits. The redemption number
+     * is the only identifier exposed; raw tokens are never included.
+     *
+     * @param  array<string, mixed>  $data
+     */
+    private function notifyRedemption(
+        NotificationType $type,
+        User $customer,
+        Business $business,
+        RewardRedemption $redemption,
+        string $message,
+        array $data = [],
+    ): void {
+        $this->notifications->dispatch(
+            $customer,
+            $type,
+            $type->label(),
+            $message,
+            $business,
+            array_merge(['redemption_number' => $redemption->redemption_number], $data),
+        );
     }
 
     private function ensureEligible(

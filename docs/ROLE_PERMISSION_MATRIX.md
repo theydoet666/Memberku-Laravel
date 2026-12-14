@@ -167,3 +167,10 @@ Metadata audit tidak boleh memuat password, raw token QR, session, OTP, atau dat
 - Customer meminta penukaran QR dan melihat/menerbitkan ulang token hanya untuk membership miliknya (`/my/memberships/{membership}/rewards`); konfirmasi token hanya oleh staff tenant yang sama.
 - Token QR disimpan sebagai hash SHA-256, berlaku 2 menit, sekali pakai, dan tidak pernah masuk audit.
 - Reward/penukaran tenant lain menghasilkan 404; service memeriksa ulang izin dan kepemilikan usaha.
+
+## 11. Batas Phase 08
+
+- Notifikasi in-app + email hanya dikirim ke **customer** sebagai efek samping event bisnis (transaksi selesai, status membership, penukaran, stamp kedaluwarsa); tidak ada izin khusus staff untuk mengirim notifikasi manual.
+- Customer hanya dapat melihat/menandai baca notifikasi miliknya sendiri (`NotificationPolicy` + query scoped `user_id`); tidak ada route resource dengan ID mentah.
+- Preferensi notifikasi (`/settings/notifications`) hanya untuk akun terverifikasi; bersifat global per akun, bukan per usaha.
+- Tidak ada role tenant baru; notifikasi bukan sumber authorization.

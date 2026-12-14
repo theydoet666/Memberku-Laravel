@@ -4,6 +4,8 @@ namespace App\Domain\Loyalty;
 
 use App\Domain\Audit\ActivityLogger;
 use App\Domain\Loyalty\Enums\LedgerEntryType;
+use App\Domain\Notifications\Enums\NotificationType;
+use App\Domain\Notifications\NotificationService;
 use App\Models\LoyaltyWallet;
 use App\Models\StampLedger;
 use Illuminate\Support\Facades\DB;
@@ -13,6 +15,7 @@ class StampExpiryService
     public function __construct(
         private StampWalletService $wallets,
         private ActivityLogger $logger,
+        private NotificationService $notifications,
     ) {}
 
     /**
@@ -117,7 +120,29 @@ class StampExpiryService
                 'stamps' => $remaining,
             ]);
 
+            $this->notifyStampsExpired($wallet, $remaining);
+
             return true;
         });
+    }
+
+    private function notifyStampsExpired(LoyaltyWallet $wallet, int $stamps): void
+    {
+        $customer = $wallet->membership?->customer;
+
+        if ($customer === null) {
+            return;
+        }
+
+        $business = $wallet->business;
+
+        $this->notifications->dispatch(
+            $customer,
+            NotificationType::StampsExpired,
+            'Stamp kedaluwarsa',
+            $stamps.' stamp Anda di '.($business->name ?? 'usaha').' telah kedaluwarsa.',
+            $business,
+            ['stamps' => $stamps],
+        );
     }
 }

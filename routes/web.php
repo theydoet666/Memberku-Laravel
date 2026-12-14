@@ -18,6 +18,7 @@ Route::middleware(['auth'])->group(function () {
     Volt::route('settings/profile', 'settings.profile')->name('settings.profile');
     Volt::route('settings/password', 'settings.password')->name('settings.password');
     Volt::route('settings/appearance', 'settings.appearance')->name('settings.appearance');
+    Volt::route('settings/notifications', 'settings.notifications')->name('settings.notifications');
 });
 
 Route::middleware(['auth', 'verified'])->group(function () {
@@ -47,6 +48,9 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
     Volt::route('my/memberships/{membership}/rewards', 'membership.rewards')
         ->name('membership.rewards');
+
+    Volt::route('notifications', 'notifications.index')
+        ->name('notifications.index');
 });
 
 Route::middleware(['auth', 'verified', 'business.context'])->group(function () {

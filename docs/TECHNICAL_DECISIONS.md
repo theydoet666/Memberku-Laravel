@@ -405,3 +405,27 @@ environment Windows pengembangan.
 ### Batas Phase 07
 
 Laporan, notifikasi, dan PWA belum dimulai (Phase 08+).
+
+---
+
+## 17. Catatan Implementasi Phase 08
+
+| Item | Keputusan / hasil |
+|---|---|
+| Tabel notifikasi | `notifications` dengan `user_id` (cascade), `business_id` nullable (`nullOnDelete`), `type` (120), `title` (180), `body`, `data` JSON, `read_at`; index `(user_id, read_at, created_at)` |
+| Preferensi | `users.notification_preferences` JSON `{ in_app: [...], email: [...] }`; kehadiran kategori = aktif; default semua aktif; fallback default hanya untuk nilai `null` |
+| Enum kategori | `NotificationType`: `transaction_completed`, `membership_status_changed`, `redemption_confirmed`, `redemption_fulfilled`, `redemption_cancelled`, `redemption_expired`, `stamps_expired` |
+| Service | `NotificationService::dispatch()` menulis in-app + email (`CustomerNotification`, channel `mail`), menghormati preferensi per kategori; `markRead`/`markAllRead`/`updatePreferences` |
+| Timing dispatch | Dispatch dipanggil sinkron (bukan `DB::afterCommit`) karena callback `afterCommit` tidak dieksekusi saat test memakai trait `DatabaseTransactions`; baris notifikasi tetap ditulis atomik di dalam transaksi domain, dan email memakai `MAIL_MAILER=array` saat test |
+| Data aman | `data` tidak memuat raw token/ID; hanya `member_number`/`redemption_number`/`transaction_number`/jumlah stamp; body selalu memuat nama usaha |
+| Otorisasi | `NotificationPolicy` (`view`/`update` cek `user_id`) + `Route::model('notification', ...)`; query Volt scoped `user_id` |
+| Hook event | `TransactionService::complete` (hanya saat baru selesai + `totalStamps > 0`), `MembershipService::changeStatus`/`expireDue`, `RedemptionService` confirm/fulfill/cancel/expire, `StampExpiryService::expireLot` |
+| Stamp progress/expiry | `LoyaltyWallet::nextExpiry()` (lot earn aktif terdekat) di `membership.history`; progress bar saldo→biaya di `membership.rewards` |
+| PWA | `public/manifest.webmanifest` + `public/icons/icon.svg`; `<link rel="manifest">` + `<meta name="theme-color">` di `partials/head.blade.php`; service worker offline didefer |
+| UI | Volt `notifications.index`, `settings.notifications`; item sidebar "Notifikasi" + badge unread |
+| Test | `NotificationServiceTest`, `NotificationPreferencesTest`, `NotificationHttpTest`, `NotificationIntegrationTest`, `StampProgressTest`, `CustomerExperienceTest`; total suite 316 passed / 922 assertions |
+| QA manual | `docs/CUSTOMER_UX_CHECKLIST.md` |
+
+### Batas Phase 08
+
+Service worker offline caching penuh, web push, preferensi per usaha, dan digest notifikasi ditunda. Laporan/import-export tetap Phase 09.

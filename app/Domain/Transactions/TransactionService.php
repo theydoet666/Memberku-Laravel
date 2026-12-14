@@ -11,6 +11,8 @@ use App\Domain\Loyalty\Stamps\StampContext;
 use App\Domain\Loyalty\Stamps\StampEvaluation;
 use App\Domain\Loyalty\Stamps\StampItem;
 use App\Domain\Loyalty\StampWalletService;
+use App\Domain\Notifications\Enums\NotificationType;
+use App\Domain\Notifications\NotificationService;
 use App\Domain\Transactions\Enums\TransactionItemType;
 use App\Domain\Transactions\Enums\TransactionStatus;
 use App\Domain\Transactions\Exceptions\ReversalRequiresReviewException;
@@ -40,6 +42,7 @@ class TransactionService
         private StampRuleEvaluator $evaluator,
         private StampWalletService $wallets,
         private IdempotencyService $idempotency,
+        private NotificationService $notifications,
     ) {}
 
     /**
@@ -519,7 +522,9 @@ class TransactionService
         Transaction $transaction,
         User $actor,
     ): Transaction {
-        return DB::transaction(function () use ($business, $transaction, $actor): Transaction {
+        $totalStamps = 0;
+
+        $completed = DB::transaction(function () use ($business, $transaction, $actor, &$totalStamps): Transaction {
             $locked = Transaction::query()
                 ->whereKey($transaction->getKey())
                 ->lockForUpdate()
@@ -578,6 +583,11 @@ class TransactionService
                 $snapshots[] = $programSnapshot;
             }
 
+            $totalStamps = array_sum(array_map(
+                static fn (array $snapshot): int => (int) $snapshot['evaluation']['stamps'],
+                $snapshots,
+            ));
+
             $locked->forceFill([
                 'status' => TransactionStatus::Completed->value,
                 'completed_at' => now(),
@@ -587,14 +597,40 @@ class TransactionService
             $this->logger->log('transaction.completed', $actor, $business, $locked, [
                 'transaction_number' => $locked->transaction_number,
                 'programs' => count($snapshots),
-                'stamps' => array_sum(array_map(
-                    static fn (array $snapshot): int => (int) $snapshot['evaluation']['stamps'],
-                    $snapshots,
-                )),
+                'stamps' => $totalStamps,
             ]);
 
             return $locked->refresh();
         });
+
+        if ($totalStamps > 0) {
+            $this->notifyTransactionCompleted($completed, $totalStamps);
+        }
+
+        return $completed;
+    }
+
+    private function notifyTransactionCompleted(Transaction $transaction, int $stamps): void
+    {
+        $customer = $transaction->membership?->customer;
+
+        if ($customer === null) {
+            return;
+        }
+
+        $business = $transaction->business;
+
+        $this->notifications->dispatch(
+            $customer,
+            NotificationType::TransactionCompleted,
+            'Stamp baru diterima',
+            'Anda menerima '.$stamps.' stamp dari '.($business->name ?? 'usaha').'.',
+            $business,
+            [
+                'transaction_number' => $transaction->transaction_number,
+                'stamps' => $stamps,
+            ],
+        );
     }
 
     private function reverseStamps(

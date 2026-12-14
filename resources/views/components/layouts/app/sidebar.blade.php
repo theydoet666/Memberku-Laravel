@@ -20,11 +20,18 @@
                     ->orderBy('name')
                     ->get();
                 $currentBusiness = request()->route('business');
+                $unreadNotifications = $navUser->unreadNotificationsCount();
             @endphp
 
             <flux:navlist variant="outline">
                 <flux:navlist.group heading="Akun" class="grid">
                     <flux:navlist.item icon="home" :href="route('dashboard')" :current="request()->routeIs('dashboard')" wire:navigate>Akun saya</flux:navlist.item>
+                    <flux:navlist.item icon="bell" :href="route('notifications.index')" :current="request()->routeIs('notifications.*')" wire:navigate>
+                        Notifikasi
+                        @if ($unreadNotifications > 0)
+                            <span class="ml-auto rounded-full bg-indigo-500 px-2 py-0.5 text-xs font-semibold text-white">{{ $unreadNotifications }}</span>
+                        @endif
+                    </flux:navlist.item>
                     <flux:navlist.item icon="plus-circle" :href="route('businesses.create')" :current="request()->routeIs('businesses.create')" wire:navigate>Daftarkan usaha</flux:navlist.item>
                 </flux:navlist.group>
 

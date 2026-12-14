@@ -1,0 +1,26 @@
+{
+    "id": "/",
+    "name": "MEMBERKU",
+    "short_name": "MEMBERKU",
+    "description": "Platform membership dan loyalty multi-usaha.",
+    "start_url": "/dashboard",
+    "scope": "/",
+    "display": "standalone",
+    "background_color": "#18181b",
+    "theme_color": "#18181b",
+    "lang": "id",
+    "dir": "ltr",
+    "icons": [
+        {
+            "src": "/icons/icon.svg",
+            "sizes": "any",
+            "type": "image/svg+xml",
+            "purpose": "any"
+        },
+        {
+            "src": "/favicon.ico",
+            "sizes": "any",
+            "type": "image/x-icon"
+        }
+    ]
+}

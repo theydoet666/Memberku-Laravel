@@ -70,6 +70,12 @@ new #[Layout('components.layouts.app')] class extends Component {
                 <div class="rounded-lg border border-neutral-200 p-4 dark:border-neutral-700">
                     <p class="text-sm font-medium">{{ $wallet->program?->name ?? 'Program loyalitas' }}</p>
                     <p class="mt-2 text-3xl font-semibold">{{ $wallet->balance_stamps }} <span class="text-sm font-normal text-neutral-500 dark:text-neutral-400">stamp</span></p>
+
+                    @if ($wallet->nextExpiry())
+                        <p class="mt-2 text-xs text-amber-700 dark:text-amber-300">
+                            Stamp berikutnya kedaluwarsa {{ $wallet->nextExpiry()->timezone('Asia/Jakarta')->format('d M Y') }}
+                        </p>
+                    @endif
                 </div>
             @empty
                 <p class="text-sm text-neutral-500 dark:text-neutral-400">Belum ada stamp.</p>

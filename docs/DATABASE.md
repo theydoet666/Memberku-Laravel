@@ -84,6 +84,9 @@
 35. `reward_redemptions.redemption_number` unik per usaha; counter `businesses.redemption_number_sequence` menghasilkan `RDM-{6 digit}`.
 36. `redemption_tokens` hanya menyimpan `token_hash` SHA-256 (bukan token mentah), unik per redemption, TTL singkat (2 menit), dan sekali pakai via `consumed_at`.
 37. `stamp_ledgers.redemption_id` menautkan ledger `redeem`/`reset`/`reversal` ke `reward_redemptions`; pembatalan `confirmed` menghapus tautan `stamp_lot_consumptions` dari ledger redeem/reset sebelum menulis `reversal`.
+38. `notifications` menyimpan `user_id` (penerima), `business_id` nullable (konteks usaha), `type`, `title`, `body`, `data` (JSON), dan `read_at`; index `(user_id, read_at, created_at)`. `business_id` memakai `nullOnDelete`.
+39. `notifications.data` tidak boleh memuat raw token/ID sensitif; hanya referensi opaque (`member_number`, `redemption_number`, `transaction_number`, jumlah stamp). Body menyertakan nama usaha sebagai konteks.
+40. `users.notification_preferences` adalah JSON `{ in_app: [kategori...], email: [kategori...] }`; kehadiran kategori berarti aktif, default semua aktif. Preferensi berlaku global per akun.
 
 ## 4. SQL Baseline
 
