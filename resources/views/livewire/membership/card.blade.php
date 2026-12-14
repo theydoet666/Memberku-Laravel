@@ -90,6 +90,9 @@ new #[Layout('components.layouts.app')] class extends Component {
     </div>
 
     <div class="flex flex-wrap gap-2">
+        <flux:button :href="route('membership.rewards', $membership)" wire:navigate icon="gift">
+            Tukar stamp
+        </flux:button>
         <flux:button :href="route('membership.history', $membership)" wire:navigate icon="clock">
             Riwayat transaksi
         </flux:button>

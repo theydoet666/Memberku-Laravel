@@ -57,6 +57,11 @@ class LoyaltyWallet extends Model
         return $this->hasMany(StampLedger::class)->orderBy('id');
     }
 
+    public function redemptions(): HasMany
+    {
+        return $this->hasMany(RewardRedemption::class);
+    }
+
     public function scopeActive(Builder $query): Builder
     {
         return $query->where('status', WalletStatus::Active->value);

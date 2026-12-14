@@ -77,6 +77,13 @@
 28. `stamp_ledgers` append-only tanpa `updated_at`; model menolak update/delete. Unique `(business_id, idempotency_key)` menjadi lapisan deduplikasi kedua.
 29. `stamp_lot_consumptions` menautkan ledger `earn`/adjustment positif ke ledger konsumsi; sisa lot = delta − total konsumsi, dialokasikan FIFO.
 30. `idempotency_keys` unik pada `(business_id, scope, idempotency_key)` dan menyimpan hash payload + referensi resource hasil.
+31. `loyalty_rewards.status` memakai enum `draft`, `active`, `inactive`, `ended`; `ended` bersifat terminal dan baris tidak dihapus. Hanya `draft` tanpa riwayat penukaran yang boleh dihapus.
+32. `loyalty_rewards.stock_quantity` boleh `NULL` (tanpa batas); `redeemed_quantity` naik saat konfirmasi dan turun saat pembatalan, dijaga oleh `CHECK (stock_quantity IS NULL OR redeemed_quantity <= stock_quantity)`.
+33. `loyalty_rewards.redemption_mode` boleh `NULL` yang berarti mengikuti `loyalty_programs.accumulation_mode`; nilai efektif `deduct_cost` atau `reset_on_reward`.
+34. `reward_redemptions.status` memakai enum `pending`, `confirmed`, `fulfilled`, `cancelled`, `expired`; stok dan stamp hanya dipotong pada status `confirmed`/`fulfilled`.
+35. `reward_redemptions.redemption_number` unik per usaha; counter `businesses.redemption_number_sequence` menghasilkan `RDM-{6 digit}`.
+36. `redemption_tokens` hanya menyimpan `token_hash` SHA-256 (bukan token mentah), unik per redemption, TTL singkat (2 menit), dan sekali pakai via `consumed_at`.
+37. `stamp_ledgers.redemption_id` menautkan ledger `redeem`/`reset`/`reversal` ke `reward_redemptions`; pembatalan `confirmed` menghapus tautan `stamp_lot_consumptions` dari ledger redeem/reset sebelum menulis `reversal`.
 
 ## 4. SQL Baseline
 

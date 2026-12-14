@@ -68,6 +68,7 @@ class StampWalletService
      * @param  array{
      *     idempotency_key?: string|null,
      *     transaction_id?: int|null,
+     *     redemption_id?: int|null,
      *     source_type?: string|null,
      *     source_id?: int|null,
      *     rule_snapshot?: array<string, mixed>|null,
@@ -137,6 +138,7 @@ class StampWalletService
             'membership_id' => $locked->membership_id,
             'loyalty_program_id' => $locked->loyalty_program_id,
             'transaction_id' => $context['transaction_id'] ?? null,
+            'redemption_id' => $context['redemption_id'] ?? null,
             'entry_type' => $type->value,
             'stamps_delta' => $delta,
             'balance_after' => $newBalance,
@@ -158,10 +160,16 @@ class StampWalletService
         }
 
         if ($type === LedgerEntryType::Reversal) {
-            $updates['lifetime_earned'] = max(0, (int) $locked->lifetime_earned - abs($delta));
+            if (($context['redemption_id'] ?? null) !== null) {
+                // Cancelling a redemption returns stamps that were never
+                // removed from lifetime_earned, so restore lifetime_redeemed.
+                $updates['lifetime_redeemed'] = max(0, (int) $locked->lifetime_redeemed - abs($delta));
+            } else {
+                $updates['lifetime_earned'] = max(0, (int) $locked->lifetime_earned - abs($delta));
+            }
         }
 
-        if ($type === LedgerEntryType::Redeem) {
+        if ($type === LedgerEntryType::Redeem || $type === LedgerEntryType::Reset) {
             $updates['lifetime_redeemed'] = (int) $locked->lifetime_redeemed + abs($delta);
         }
 

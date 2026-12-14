@@ -57,8 +57,8 @@ composer show -a laravel/framework
 | 03 | Tenant & Super Admin | **Selesai** |
 | 04 | Customer & Membership | **Selesai** |
 | 05 | Loyalty Program & Stamp Rules | **Selesai** |
-| 06 | Transactions & Stamp Engine | Belum dimulai |
-| 07 | Rewards & Redemption | Belum dimulai |
+| 06 | Transactions & Stamp Engine | **Selesai** |
+| 07 | Rewards & Redemption | **Selesai** |
 | 08 | Customer Experience & Notifications | Belum dimulai |
 | 09 | Reports, Import/Export & Audit | Belum dimulai |
 | 10 | SaaS Subscription & Platform Operations | Belum dimulai |
@@ -319,3 +319,47 @@ npm run build                 # dijalankan setelah dokumentasi
 - Reward/redemption/QR redemption tetap Phase 07.
 - Konkurensi memakai row lock + unique constraint; simulasi proses paralel penuh dibatasi environment Windows pengembangan.
 - Reconciliation tidak membuat ledger baru; hanya menyelaraskan ringkasan saldo.
+
+---
+
+## Phase 07 — Rewards & Redemption
+
+**Status:** Selesai
+**Tanggal:** 14 Desember 2026
+
+| # | Item | Bukti | Status |
+|---|---|---|---|
+| 1 | CRUD reward per program (nama, deskripsi, gambar, biaya stamp, stok, periode, limit, instruksi, status, mode) | `RewardService`, Volt `rewards.index` / `rewards.show`; route `business.rewards.*` | [x] |
+| 2 | Status reward `draft`/`active`/`inactive`/`ended` + transisi | Enum `RewardStatus`; `ended` terminal; hanya `draft` boleh dihapus | [x] |
+| 3 | Katalog customer dengan indikator kelayakan | `RedemptionService::eligibility` + Volt `membership.rewards` | [x] |
+| 4 | Penukaran dibantu staff | `RedemptionService::staffRedeem` → `confirmed` langsung + ledger | [x] |
+| 5 | QR redemption (request, hash, TTL 2 mnt, sekali pakai, terikat tenant/member/reward) | `request`/`confirmByToken`/`reissueToken`; `redemption_tokens` hash SHA-256 | [x] |
+| 6 | Lock wallet/stok/token saat konfirmasi | `lockForUpdate` pada reward, membership, program, wallet, token | [x] |
+| 7 | Mode `deduct_cost` vs `reset_on_reward` | `charge()`: `redeem` −cost atau `reset` −saldo; FIFO via `consumeLots` | [x] |
+| 8 | Status redemption `pending/confirmed/fulfilled/cancelled/expired` | Enum `RedemptionStatus` + transisi `canBeFulfilled/canBeCancelled` | [x] |
+| 9 | Pembatalan, reversal, audit | `cancel`: pending tak mengubah apa pun; confirmed → `reversal` + restore stok + hapus lot konsumsi; fulfilled ditolak | [x] |
+| 10 | Limit per member + stok aman konkurensi | `remainingQuotaFor`, `CHECK (stock_quantity IS NULL OR redeemed_quantity <= stock_quantity)`, row lock | [x] |
+| 11 | Nomor penukaran unik per usaha | `businesses.redemption_number_sequence` + `RDM-{6 digit}` | [x] |
+| 12 | Idempotency semua aksi | `redemption.request/staff_redeem/confirm/fulfill/cancel` + ledger key `redeem:{id}`/`reset:{id}`/`redeem-cancel:{id}` | [x] |
+| 13 | Expiry otomatis pending | `memberku:expire-redemptions` + schedule tiap menit | [x] |
+| 14 | Token mentah tidak pernah dilog | Test `raw_token_never_appears_in_audit_metadata` | [x] |
+| 15 | Isolasi tenant + permission | `LoyaltyRewardPolicy`, `RewardRedemptionPolicy`, `BusinessPolicy::{viewRewards,manageRewards,redeemRewards}`; cross-tenant 404 | [x] |
+| 16 | Test service/HTTP/command | 42 test Phase 07; total suite 285 passed / 830 assertions | [x] |
+| 17 | Dokumentasi | `docs/REWARDS.md`; README, DATABASE, ERD, role matrix, TECHNICAL_DECISIONS diperbarui | [x] |
+
+### Command dan hasil aktual
+
+```powershell
+php artisan migrate --force   # 5 migration Phase 07 DONE
+php artisan test              # 285 passed (830 assertions)
+vendor/bin/pint --test        # passed
+npm run build                 # built (empty chunk warning only)
+```
+
+### Catatan
+
+- Token QR disimpan sebagai hash SHA-256; token mentah hanya ditampilkan sekali ke customer dan tidak pernah masuk audit/database.
+- Stok berkurang saat konfirmasi (bukan saat request); pending yang kedaluwarsa tidak membebani stok maupun stamp.
+- Mode efektif = `reward.redemption_mode ?? program.accumulation_mode`; `reset_on_reward` memotong seluruh saldo siklus.
+- Pembatalan `confirmed` mengembalikan stamp (ledger `reversal`), mengembalikan stok, dan menghapus tautan `stamp_lot_consumptions` dari ledger redeem/reset; `fulfilled` tidak dapat dibatalkan.
+- Laporan/notifikasi/PWA tetap Phase 08+.

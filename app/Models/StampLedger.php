@@ -27,6 +27,7 @@ class StampLedger extends Model
         'membership_id',
         'loyalty_program_id',
         'transaction_id',
+        'redemption_id',
         'entry_type',
         'stamps_delta',
         'balance_after',
@@ -48,6 +49,7 @@ class StampLedger extends Model
             'stamps_delta' => 'integer',
             'balance_after' => 'integer',
             'source_id' => 'integer',
+            'redemption_id' => 'integer',
             'rule_snapshot' => 'array',
             'expires_at' => 'datetime',
             'posted_at' => 'datetime',
@@ -84,6 +86,11 @@ class StampLedger extends Model
     public function transaction(): BelongsTo
     {
         return $this->belongsTo(Transaction::class);
+    }
+
+    public function redemption(): BelongsTo
+    {
+        return $this->belongsTo(RewardRedemption::class, 'redemption_id');
     }
 
     public function actor(): BelongsTo

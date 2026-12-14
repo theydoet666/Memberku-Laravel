@@ -79,6 +79,11 @@ class Membership extends Model
         return $this->hasMany(StampLedger::class)->latest('posted_at');
     }
 
+    public function rewardRedemptions(): HasMany
+    {
+        return $this->hasMany(RewardRedemption::class)->latest('requested_at');
+    }
+
     public function isActive(): bool
     {
         return $this->status === MembershipStatus::Active;

@@ -27,9 +27,13 @@ erDiagram
     STAMP_LEDGERS ||--o{ STAMP_LOT_CONSUMPTIONS : consuming_entry
     BUSINESSES ||--o{ IDEMPOTENCY_KEYS : scopes
     LOYALTY_PROGRAMS ||--o{ LOYALTY_REWARDS : offers
+    BUSINESSES ||--o{ LOYALTY_REWARDS : catalogs
     MEMBERSHIPS ||--o{ REWARD_REDEMPTIONS : redeems
     LOYALTY_REWARDS ||--o{ REWARD_REDEMPTIONS : selected
+    LOYALTY_PROGRAMS ||--o{ REWARD_REDEMPTIONS : tracks
+    LOYALTY_WALLETS ||--o{ REWARD_REDEMPTIONS : charges
     REWARD_REDEMPTIONS ||--o| REDEMPTION_TOKENS : validates
+    REWARD_REDEMPTIONS ||--o{ STAMP_LEDGERS : links
     MEMBERSHIPS ||--o{ NOTIFICATIONS : receives
     USERS ||--o{ ACTIVITY_LOGS : performs
     BUSINESSES ||--o{ ACTIVITY_LOGS : scopes
@@ -53,4 +57,4 @@ erDiagram
 - `stamp_lot_consumptions` menautkan lot earn dengan ledger yang mengonsumsinya, sehingga expiry dan reversal dapat dihitung per lot.
 - `idempotency_keys` mendeduplikasi create/complete/void/refund/adjustment per usaha dan scope.
 - `loyalty_rewards` adalah katalog hadiah.
-- `reward_redemptions` dan `redemption_tokens` mengelola penukaran staff/QR.
+- `reward_redemptions` dan `redemption_tokens` mengelola penukaran staff/QR; `reward_redemptions` juga tertaut ke `loyalty_wallets` (yang dipotong) dan `stamp_ledgers` via `redemption_id` untuk reversal.

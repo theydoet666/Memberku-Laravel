@@ -77,4 +77,20 @@ class BusinessPolicy
     {
         return $user->hasBusinessPermission($business, Permission::TransactionVoid);
     }
+
+    public function viewRewards(User $user, Business $business): bool
+    {
+        return $user->hasBusinessPermission($business, Permission::RewardView);
+    }
+
+    public function manageRewards(User $user, Business $business): bool
+    {
+        return $user->hasBusinessPermission($business, Permission::RewardManage);
+    }
+
+    public function redeemRewards(User $user, Business $business): bool
+    {
+        return $user->hasBusinessPermission($business, Permission::RewardRedeem)
+            || $user->hasBusinessPermission($business, Permission::RewardManage);
+    }
 }

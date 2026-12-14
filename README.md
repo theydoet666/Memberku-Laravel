@@ -2,7 +2,7 @@
 
 Platform **Membership & Loyalty Multi-Usaha** (SaaS multi-tenant) berbasis Laravel + MySQL, dengan UI Blade/Livewire + Tailwind.
 
-> Status: **Phase 06 — Transactions & Stamp Engine selesai.** Transaksi manual, item, status void/refund, nomor transaksi unik, idempotency, wallet, ledger append-only, earn server-side, expiry per lot, dan reconciliation sudah tersedia. Reward/redemption baru dimulai Phase 07.
+> Status: **Phase 07 — Rewards & Redemption selesai.** Katalog reward per program, kelayakan, penukaran staff, QR redemption sekali pakai (hash SHA-256, TTL 2 menit), lock wallet/stok/token, mode `deduct_cost`/`reset_on_reward`, limit per member, pembatalan + reversal, dan audit tersedia. Laporan/notifikasi/PWA belum dimulai (Phase 08+).
 
 ## Stack
 
@@ -33,6 +33,7 @@ Platform **Membership & Loyalty Multi-Usaha** (SaaS multi-tenant) berbasis Larav
 | [`docs/MEMBERSHIP.md`](docs/MEMBERSHIP.md) | Alur customer, join membership, nomor member, status + histori, kartu & QR identitas |
 | [`docs/LOYALTY.md`](docs/LOYALTY.md) | Program loyalitas, aturan stamp, stacking, versioning, dan contoh konfigurasi |
 | [`docs/TRANSACTIONS.md`](docs/TRANSACTIONS.md) | Transaksi, status, wallet, ledger, expiry, reversal, adjustment, command |
+| [`docs/REWARDS.md`](docs/REWARDS.md) | Reward, kelayakan, penukaran staff & QR, pembatalan/reversal, command |
 | [`docs/ROLE_PERMISSION_MATRIX.md`](docs/ROLE_PERMISSION_MATRIX.md) | Matrix role tenant/platform, permission, dan enforcement |
 | [`docs/PHASE_CHECKLIST.md`](docs/PHASE_CHECKLIST.md) | Checklist & status tiap phase |
 
@@ -110,9 +111,14 @@ Buka `http://localhost:8000`. Health check tersedia di `/up`.
 | GET | `/app/{business:slug}/transactions` | Anggota dengan `transaction.view`; daftar + filter transaksi |
 | GET | `/app/{business:slug}/transactions/create` | Anggota dengan `transaction.create`; catat transaksi baru |
 | GET | `/app/{business:slug}/transactions/{transaction}` | Anggota dengan `transaction.view`; detail, complete/void/refund sesuai izin |
+| GET | `/app/{business:slug}/rewards` | Anggota dengan `reward.view`; katalog reward (kelola butuh `reward.manage`) |
+| GET | `/app/{business:slug}/rewards/{reward}` | Anggota dengan `reward.view`; detail + penukaran staff (butuh `reward.redeem`) |
+| GET | `/app/{business:slug}/redemptions` | Anggota dengan `reward.redeem`; daftar + konfirmasi token QR |
+| GET | `/app/{business:slug}/redemptions/{redemption}` | Anggota dengan `reward.redeem`; detail, fulfill, cancel |
 | GET | `/join/{business:slug}` | Akun terverifikasi; join membership / lihat existing |
 | GET | `/my/memberships/{membership}` | Pemilik membership; kartu member digital |
 | GET | `/my/memberships/{membership}/history` | Pemilik membership; riwayat transaksi + stamp |
+| GET | `/my/memberships/{membership}/rewards` | Pemilik membership; katalog reward + minta/terbitkan QR |
 | GET | `/invitations/{token}` | Akun yang dituju undangan staff |
 | GET | `/platform` | `super_admin` + audit `platform.admin.access` |
 | GET | `/platform/businesses` | `super_admin`; kelola status usaha |
@@ -136,6 +142,12 @@ Stamp kedaluwarsa dan rekonsiliasi wallet dijalankan manual atau terjadwal:
 php artisan memberku:expire-stamps
 php artisan memberku:reconcile-loyalty-wallets
 php artisan memberku:reconcile-loyalty-wallets --fix
+```
+
+Penukaran reward pending yang token QR-nya kedaluwarsa dijalankan otomatis tiap menit (`memberku:expire-redemptions`). Jalankan manual bila perlu:
+
+```powershell
+php artisan memberku:expire-redemptions
 ```
 
 Rate limit auth: login 5 percobaan/menit per email+IP, registrasi 5/menit per IP, reset password 5/menit per IP, kirim ulang verifikasi 3/menit per akun.
@@ -174,6 +186,7 @@ docs/                 # dokumentasi produk & teknis
 - Phase 04 menambah tabel `memberships`, `membership_status_histories`, dan `membership_cards`, kolom `businesses.member_number_sequence`, serta UI join, daftar member, scan, dan kartu digital. Detail alur ada di [`docs/MEMBERSHIP.md`](docs/MEMBERSHIP.md).
 - Phase 05 menambah tabel `loyalty_programs`, `loyalty_stamp_rules`, dan `loyalty_program_versions`, UI program loyalitas, serta `StampRuleEvaluator`. Perhitungan stamp belum terhubung ke transaksi; detail ada di [`docs/LOYALTY.md`](docs/LOYALTY.md).
 - Phase 06 menambah tabel `transactions`, `transaction_items`, `loyalty_wallets`, `stamp_ledgers`, `stamp_lot_consumptions`, dan `idempotency_keys`, UI transaksi, wallet/member history, serta command expiry/reconciliation. Detail ada di [`docs/TRANSACTIONS.md`](docs/TRANSACTIONS.md).
+- Phase 07 menambah tabel `loyalty_rewards`, `reward_redemptions`, dan `redemption_tokens`, kolom `businesses.redemption_number_sequence` serta `stamp_ledgers.redemption_id`, UI reward/penukaran/katalog customer, dan command kedaluwarsa penukaran. Detail ada di [`docs/REWARDS.md`](docs/REWARDS.md).
 - Slug usaha unik global (termasuk soft-delete). Status usaha hanya dapat diubah super admin dan selalu diaudit.
 - Undangan staff memakai token hash SHA-256, sekali pakai, berlaku 7 hari. Role `owner` tidak dapat diundang atau dinonaktifkan.
 - Jangan commit `.env` atau kredensial. Gunakan `.env.example`.

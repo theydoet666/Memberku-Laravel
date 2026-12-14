@@ -10,3 +10,4 @@ Artisan::command('inspire', function () {
 
 Schedule::command('memberku:expire-memberships')->dailyAt('00:05');
 Schedule::command('memberku:expire-stamps')->dailyAt('00:15');
+Schedule::command('memberku:expire-redemptions')->everyMinute()->withoutOverlapping();

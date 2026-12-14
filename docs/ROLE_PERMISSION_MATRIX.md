@@ -85,7 +85,7 @@ Undangan staff memakai token acak yang disimpan sebagai hash SHA-256, berlaku 7 
 | Tenant context | `ResolveBusinessContext` + `BusinessContextResolver` | Validasi `business_users` aktif pada usaha `active`; simpan usaha di session sebagai hint saja |
 | Onboarding context | `ResolveOnboardingContext` | Hanya owner aktif pada usaha `pending`/`active`; `suspended`/`archived` ditolak |
 | Platform context | `EnsureSuperAdmin` | Hanya `platform_role = super_admin`, tercatat di audit |
-| Policy | `BusinessPolicy`, `BusinessUserPolicy`, `LoyaltyProgramPolicy`, `MembershipPolicy`, `TransactionPolicy` | Authorization per resource |
+| Policy | `BusinessPolicy`, `BusinessUserPolicy`, `LoyaltyProgramPolicy`, `MembershipPolicy`, `TransactionPolicy`, `LoyaltyRewardPolicy`, `RewardRedemptionPolicy` | Authorization per resource |
 | Query scoping | `BusinessContext::owns()` + route binding | Resource tenant lain → 403/404, bukan data |
 | Service | `BusinessService`, `BusinessUserService`, `BusinessInvitationService` | Pemeriksaan status usaha + policy sebelum perubahan profil, role, undangan, dan status |
 | Database | unique `(business_id, user_id)`, unique `businesses.slug`, unique `business_invitations.token_hash` | Cegah duplikasi membership, slug global, dan token ganda |
@@ -131,6 +131,16 @@ Undangan staff memakai token acak yang disimpan sebagai hash SHA-256, berlaku 7 
 | `loyalty.stamps_adjusted` | Penyesuaian stamp manual |
 | `loyalty.stamps_expired` | Lot stamp kedaluwarsa |
 | `loyalty.wallet_reconciled` | Saldo wallet diselaraskan dengan ledger |
+| `reward.created` | Reward draf dibuat |
+| `reward.updated` | Pengaturan reward diubah |
+| `reward.status_changed` | Status reward berubah (metadata `from`, `to`) |
+| `reward.deleted` | Reward draf dihapus |
+| `redemption.requested` | Customer meminta penukaran QR |
+| `redemption.confirmed` | Penukaran dikonfirmasi (metadata `stamps_charged`, `mode`, `channel`) |
+| `redemption.fulfilled` | Penukaran diserahkan ke customer |
+| `redemption.cancelled` | Penukaran dibatalkan (metadata `stamps_restored`, `reason`) |
+| `redemption.expired` | Penukaran pending kedaluwarsa |
+| `redemption.token_reissued` | Token QR diterbitkan ulang |
 
 Metadata audit tidak boleh memuat password, raw token QR, session, OTP, atau data pribadi berlebihan.
 
@@ -150,3 +160,10 @@ Metadata audit tidak boleh memuat password, raw token QR, session, OTP, atau dat
 - Customer hanya dapat membuka riwayat membership miliknya pada `/my/memberships/{membership}/history`.
 - Wallet, ledger, expiry, adjustment, dan reconciliation sudah aktif; reward/redemption tetap Phase 07.
 - Resource transaksi tenant lain menghasilkan 404; aksi tulis memeriksa izin dan kepemilikan usaha di service.
+
+## 10. Batas Phase 07
+
+- `reward.view` untuk owner/manager/staff; `reward.manage` hanya owner/manager (CRUD + status); `reward.redeem` owner/manager/staff untuk menukar dan mengonfirmasi QR.
+- Customer meminta penukaran QR dan melihat/menerbitkan ulang token hanya untuk membership miliknya (`/my/memberships/{membership}/rewards`); konfirmasi token hanya oleh staff tenant yang sama.
+- Token QR disimpan sebagai hash SHA-256, berlaku 2 menit, sekali pakai, dan tidak pernah masuk audit.
+- Reward/penukaran tenant lain menghasilkan 404; service memeriksa ulang izin dan kepemilikan usaha.

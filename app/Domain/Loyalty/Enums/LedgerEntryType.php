@@ -25,6 +25,6 @@ enum LedgerEntryType: string
 
     public function increasesBalance(): bool
     {
-        return in_array($this, [self::Earn, self::Adjustment, self::Reset], true);
+        return in_array($this, [self::Earn, self::Adjustment], true);
     }
 }

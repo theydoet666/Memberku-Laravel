@@ -96,6 +96,24 @@
                             >Program loyalitas</flux:navlist.item>
                         @endif
 
+                        @if ($currentBusiness->isActive() && $navUser->hasBusinessPermission($currentBusiness, \App\Domain\Tenant\Enums\Permission::RewardView))
+                            <flux:navlist.item
+                                icon="gift"
+                                :href="route('business.rewards.index', $currentBusiness)"
+                                :current="request()->routeIs('business.rewards*')"
+                                wire:navigate
+                            >Reward</flux:navlist.item>
+                        @endif
+
+                        @if ($currentBusiness->isActive() && ($navUser->hasBusinessPermission($currentBusiness, \App\Domain\Tenant\Enums\Permission::RewardRedeem) || $navUser->hasBusinessPermission($currentBusiness, \App\Domain\Tenant\Enums\Permission::RewardManage)))
+                            <flux:navlist.item
+                                icon="qr-code"
+                                :href="route('business.redemptions.index', $currentBusiness)"
+                                :current="request()->routeIs('business.redemptions*')"
+                                wire:navigate
+                            >Penukaran</flux:navlist.item>
+                        @endif
+
                         @if ($currentBusiness->isActive() && $navUser->hasBusinessPermission($currentBusiness, \App\Domain\Tenant\Enums\Permission::TransactionView))
                             <flux:navlist.item
                                 icon="receipt-percent"

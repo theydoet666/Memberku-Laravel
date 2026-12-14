@@ -380,3 +380,28 @@ Loyalty program, aturan stamp, transaksi, reward, dan laporan belum dimulai (Pha
 Reward, redemption, QR redemption, laporan, dan notifikasi belum dimulai (Phase 07+). Konkurensi
 divalidasi dengan row lock dan unique constraint; simulasi proses paralel penuh dibatasi oleh
 environment Windows pengembangan.
+
+---
+
+## 16. Catatan Implementasi Phase 07
+
+| Item | Keputusan / hasil |
+|---|---|
+| Status reward | Enum `RewardStatus`: `draft`, `active`, `inactive`, `ended`; `ended` terminal; hanya `draft` tanpa riwayat yang boleh dihapus |
+| Kelayakan | `RedemptionService::eligibility()` menggabungkan kepemilikan tenant, status membership/reward/program, periode, stok, kuota per member, dan saldo wallet |
+| Mode efektif | `reward.redemption_mode ?? program.accumulation_mode`; `deduct_cost` → ledger `redeem` −cost; `reset_on_reward` → ledger `reset` −seluruh saldo siklus; keduanya konsumsi lot FIFO |
+| Token QR | 32 byte acak di-encode URL-safe base64; hanya hash SHA-256 (`token_hash`) tersimpan; TTL 2 menit; satu baris token per redemption; reissue menghapus + membuat ulang |
+| Status redemption | `pending`, `confirmed`, `fulfilled`, `cancelled`, `expired`; pending/confirmed/fulfilled memegang kuota; stok & stamp hanya dipotong saat confirm |
+| Nomor penukaran | `businesses.redemption_number_sequence` + `lockForUpdate`; format `RDM-{6 digit}` unik per usaha |
+| Idempotency | Scope `redemption.request/staff_redeem/confirm/fulfill/cancel`; ledger key `redeem:{id}`/`reset:{id}` dan `redeem-cancel:{id}`; `redemption.request` memakai `idempotency_key` di `reward_redemptions` |
+| Pembatalan | pending: tak mengubah apa pun; confirmed: ledger `reversal` +stamp, hapus `stamp_lot_consumptions` dari ledger redeem/reset, restore stok, `stamps_restored`; fulfilled/expired ditolak |
+| Lifetime accounting | `Reversal` dengan `redemption_id` mengurangi `lifetime_redeemed` (bukan `lifetime_earned`); `Redeem`/`Reset` menambah `lifetime_redeemed`; `Reset` bukan lagi penambah saldo |
+| Expiry wallet | `StampExpiryService::expireDueForWallet()` dipanggil sebelum membebankan stamp agar redeem tidak menarik lot yang sudah kedaluwarsa |
+| Stok | `CHECK (stock_quantity IS NULL OR redeemed_quantity <= stock_quantity)` + row lock reward saat confirm |
+| QR rendering | `bacon/bacon-qr-code` `^3.1` via `QrCodeService::svg()`; payload = token mentah, dirender server-side |
+| UI | Volt `rewards.index`, `rewards.show`, `redemptions.index`, `redemptions.show`, `membership.rewards`; sidebar Reward & Penukaran |
+| Test | 42 test Phase 07; total suite 285 passed / 830 assertions |
+
+### Batas Phase 07
+
+Laporan, notifikasi, dan PWA belum dimulai (Phase 08+).

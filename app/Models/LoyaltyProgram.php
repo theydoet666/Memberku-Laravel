@@ -88,6 +88,16 @@ class LoyaltyProgram extends Model
         return $this->hasMany(StampLedger::class);
     }
 
+    public function rewards(): HasMany
+    {
+        return $this->hasMany(LoyaltyReward::class);
+    }
+
+    public function redemptions(): HasMany
+    {
+        return $this->hasMany(RewardRedemption::class);
+    }
+
     public function isActive(): bool
     {
         return $this->status === ProgramStatus::Active;

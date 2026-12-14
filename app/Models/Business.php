@@ -33,6 +33,7 @@ class Business extends Model
         'member_number_format',
         'member_number_sequence',
         'transaction_number_sequence',
+        'redemption_number_sequence',
         'status',
     ];
 
@@ -43,6 +44,7 @@ class Business extends Model
             'member_number_padding' => 'integer',
             'member_number_sequence' => 'integer',
             'transaction_number_sequence' => 'integer',
+            'redemption_number_sequence' => 'integer',
             'deleted_at' => 'datetime',
         ];
     }
@@ -85,6 +87,16 @@ class Business extends Model
     public function loyaltyWallets(): HasMany
     {
         return $this->hasMany(LoyaltyWallet::class);
+    }
+
+    public function loyaltyRewards(): HasMany
+    {
+        return $this->hasMany(LoyaltyReward::class);
+    }
+
+    public function rewardRedemptions(): HasMany
+    {
+        return $this->hasMany(RewardRedemption::class);
     }
 
     public function users(): BelongsToMany

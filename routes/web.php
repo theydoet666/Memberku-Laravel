@@ -44,6 +44,9 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
     Volt::route('my/memberships/{membership}/history', 'membership.history')
         ->name('membership.history');
+
+    Volt::route('my/memberships/{membership}/rewards', 'membership.rewards')
+        ->name('membership.rewards');
 });
 
 Route::middleware(['auth', 'verified', 'business.context'])->group(function () {
@@ -82,6 +85,18 @@ Route::middleware(['auth', 'verified', 'business.context'])->group(function () {
 
     Volt::route('app/{business}/loyalty/{program}', 'loyalty.show')
         ->name('business.loyalty.show');
+
+    Volt::route('app/{business}/rewards', 'rewards.index')
+        ->name('business.rewards.index');
+
+    Volt::route('app/{business}/rewards/{reward}', 'rewards.show')
+        ->name('business.rewards.show');
+
+    Volt::route('app/{business}/redemptions', 'redemptions.index')
+        ->name('business.redemptions.index');
+
+    Volt::route('app/{business}/redemptions/{redemption}', 'redemptions.show')
+        ->name('business.redemptions.show');
 });
 
 Route::middleware(['auth', 'verified', 'super.admin'])->group(function () {
