@@ -78,9 +78,24 @@ class LoyaltyProgram extends Model
         return $this->hasMany(LoyaltyProgramVersion::class)->latest('version_number');
     }
 
+    public function wallets(): HasMany
+    {
+        return $this->hasMany(LoyaltyWallet::class);
+    }
+
+    public function ledgers(): HasMany
+    {
+        return $this->hasMany(StampLedger::class);
+    }
+
     public function isActive(): bool
     {
         return $this->status === ProgramStatus::Active;
+    }
+
+    public function scopeActive($query)
+    {
+        return $query->where('status', ProgramStatus::Active->value);
     }
 
     public function isDraft(): bool

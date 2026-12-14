@@ -64,6 +64,21 @@ class Membership extends Model
         return $this->hasMany(MembershipStatusHistory::class)->latest('id');
     }
 
+    public function transactions(): HasMany
+    {
+        return $this->hasMany(Transaction::class)->latest('occurred_at');
+    }
+
+    public function loyaltyWallets(): HasMany
+    {
+        return $this->hasMany(LoyaltyWallet::class);
+    }
+
+    public function stampLedgers(): HasMany
+    {
+        return $this->hasMany(StampLedger::class)->latest('posted_at');
+    }
+
     public function isActive(): bool
     {
         return $this->status === MembershipStatus::Active;

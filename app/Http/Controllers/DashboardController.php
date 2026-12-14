@@ -27,7 +27,7 @@ class DashboardController extends Controller
         return view('dashboard', [
             'user' => $user->load(['customerProfile']),
             'memberships' => $user->memberships()
-                ->with('business')
+                ->with(['business', 'loyaltyWallets.program'])
                 ->orderByDesc('joined_at')
                 ->get(),
             'businesses' => $user->activeBusinesses()->orderBy('name')->get(),

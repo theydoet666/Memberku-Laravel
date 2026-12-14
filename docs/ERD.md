@@ -23,6 +23,9 @@ erDiagram
     MEMBERSHIPS ||--o{ TRANSACTIONS : makes
     TRANSACTIONS ||--o{ TRANSACTION_ITEMS : contains
     TRANSACTIONS ||--o{ STAMP_LEDGERS : earns
+    STAMP_LEDGERS ||--o{ STAMP_LOT_CONSUMPTIONS : consumed_lot
+    STAMP_LEDGERS ||--o{ STAMP_LOT_CONSUMPTIONS : consuming_entry
+    BUSINESSES ||--o{ IDEMPOTENCY_KEYS : scopes
     LOYALTY_PROGRAMS ||--o{ LOYALTY_REWARDS : offers
     MEMBERSHIPS ||--o{ REWARD_REDEMPTIONS : redeems
     LOYALTY_REWARDS ||--o{ REWARD_REDEMPTIONS : selected
@@ -46,5 +49,8 @@ erDiagram
 - `loyalty_wallets` memisahkan saldo berdasarkan membership, program, dan cycle.
 - `stamp_ledgers` adalah catatan mutasi yang menjadi sumber audit.
 - `transactions` adalah sumber earn stamp.
+- `transaction_items` menyimpan baris item; total dihitung server-side.
+- `stamp_lot_consumptions` menautkan lot earn dengan ledger yang mengonsumsinya, sehingga expiry dan reversal dapat dihitung per lot.
+- `idempotency_keys` mendeduplikasi create/complete/void/refund/adjustment per usaha dan scope.
 - `loyalty_rewards` adalah katalog hadiah.
 - `reward_redemptions` dan `redemption_tokens` mengelola penukaran staff/QR.

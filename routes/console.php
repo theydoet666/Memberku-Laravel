@@ -9,3 +9,4 @@ Artisan::command('inspire', function () {
 })->purpose('Display an inspiring quote')->hourly();
 
 Schedule::command('memberku:expire-memberships')->dailyAt('00:05');
+Schedule::command('memberku:expire-stamps')->dailyAt('00:15');

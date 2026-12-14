@@ -114,10 +114,10 @@ Aturan:
 | Sumber perhitungan | Server-side `StampRuleEvaluator`; client hanya mengirim data transaksi |
 | Snapshot | Simpan snapshot rule/program (versi + konfigurasi) pada transaksi/ledger |
 | Wallet | Unique `(business_id, membership_id, loyalty_program_id, cycle_number)`; saldo ringkasan untuk performa |
-| Ledger | Append-only: `earn`, `redeem`, `expire`, `adjustment`, `reversal`; delta signed |
+| Ledger | Append-only: `earn`, `redeem`, `expire`, `adjustment`, `reversal`, `reset`; delta signed |
 | Immutability | Cegah `update`/`delete` pada `stamp_ledgers` lewat guard model; koreksi via reversal |
 | Locking | `lockForUpdate()` pada wallet, stok reward, dan token; semua dalam `DB::transaction` |
-| Balance | Tidak boleh negatif; reversal yang melebihi saldo masuk exception `pending_clawback` |
+| Balance | Tidak boleh negatif; reversal yang menabrak stamp yang sudah dipakai ditolak dengan `ReversalRequiresReviewException`, tanpa membuat utang/pending debt |
 | Idempotency | Tabel `idempotency_keys` unik per `(business_id, scope, key)` + hash payload; simpan referensi hasil |
 | Double earn | Unique source reference (mis. `(transaction_id, type)`) + idempotency |
 | Expiry | Config per program; ledger earn menyimpan `expires_at`; job idempotent membuat ledger `expire` |
@@ -351,3 +351,32 @@ Fitur customer, membership, kartu digital, loyalty, transaksi, reward, dan lapor
 ### Batas Phase 04
 
 Loyalty program, aturan stamp, transaksi, reward, dan laporan belum dimulai (Phase 05+). Kartu digital menampilkan identitas saja; saldo/riwayat menyusul.
+
+---
+
+## 15. Catatan Implementasi Phase 06
+
+| Item | Keputusan / hasil |
+|---|---|
+| Sumber stamp | `TransactionService` memanggil `StampRuleEvaluator` server-side; client hanya mengirim item/nominal/waktu |
+| Status transaksi | Enum `TransactionStatus`: `draft`, `completed`, `voided`, `refunded`, `partially_refunded`; hanya `completed` memberi stamp |
+| Multi-program | Setiap program aktif dievaluasi independen dengan wallet/ledger sendiri; `priority` hanya mengatur urutan evaluasi |
+| Nomor transaksi | Counter `businesses.transaction_number_sequence` + `lockForUpdate`; format `TRX-{6 digit}` unik per usaha |
+| Snapshot | `transactions.rule_snapshot` + `stamp_ledgers.rule_snapshot` menyimpan program, versi, rules, dan hasil evaluasi |
+| Idempotency | Tabel generik `idempotency_keys` unik `(business_id, scope, key)` + hash payload; ledger punya unique `(business_id, idempotency_key)` |
+| Wallet | `loyalty_wallets` unik per membership/program/cycle dengan `CHECK (balance_stamps >= 0)`; dibuat lazily |
+| Ledger | Append-only `stamp_ledgers` tanpa `updated_at`; guard model menolak update/delete |
+| Lot | `stamp_lot_consumptions` menautkan earn/adjustment positif ke konsumsi FIFO; sisa lot dihitung dari selisih |
+| Expiry | Satu ledger `expire` per earn lot, key `expire:{earn_ledger_id}`; command idempotent + schedule 00:15 |
+| Void/refund | Reversal hanya membalik lot yang tersisa; refund memakai target kumulatif `floor(earned × refunded / total)` dan `reversed_stamps` |
+| Reversal batal | Jika stamp sudah dipakai redeem/adjustment, reversal ditolak `ReversalRequiresReviewException` + audit `transaction.reversal_blocked`; tidak membuat utang |
+| Adjustment | Operasi ledger `adjustment` dengan `loyalty.manage` + alasan; delta negatif mengonsumsi lot FIFO |
+| Reconciliation | `memberku:reconcile-loyalty-wallets` membandingkan `balance_stamps` dengan `SUM(stamps_delta)`; `--fix` hanya menyelaraskan saldo dan audit |
+| UI | Volt `transactions.index/create/show`, panel saldo + adjustment di `membership.show`, `membership.history` untuk customer, menu sidebar Transaksi |
+| Test | 30 test Phase 06; total suite 243 passed / 686 assertions |
+
+### Batas Phase 06
+
+Reward, redemption, QR redemption, laporan, dan notifikasi belum dimulai (Phase 07+). Konkurensi
+divalidasi dengan row lock dan unique constraint; simulasi proses paralel penuh dibatasi oleh
+environment Windows pengembangan.

@@ -89,7 +89,12 @@ new #[Layout('components.layouts.app')] class extends Component {
         </div>
     </div>
 
-    <flux:button :href="route('dashboard')" wire:navigate icon="arrow-left">
-        Kembali ke akun saya
-    </flux:button>
+    <div class="flex flex-wrap gap-2">
+        <flux:button :href="route('membership.history', $membership)" wire:navigate icon="clock">
+            Riwayat transaksi
+        </flux:button>
+        <flux:button :href="route('dashboard')" wire:navigate icon="arrow-left">
+            Kembali ke akun saya
+        </flux:button>
+    </div>
 </div>

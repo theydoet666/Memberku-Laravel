@@ -62,4 +62,19 @@ class BusinessPolicy
     {
         return $user->hasBusinessPermission($business, Permission::LoyaltyManage);
     }
+
+    public function viewTransactions(User $user, Business $business): bool
+    {
+        return $user->hasBusinessPermission($business, Permission::TransactionView);
+    }
+
+    public function createTransaction(User $user, Business $business): bool
+    {
+        return $user->hasBusinessPermission($business, Permission::TransactionCreate);
+    }
+
+    public function voidTransaction(User $user, Business $business): bool
+    {
+        return $user->hasBusinessPermission($business, Permission::TransactionVoid);
+    }
 }

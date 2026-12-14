@@ -67,6 +67,13 @@
                                     <p class="text-xs text-neutral-500 dark:text-neutral-400">
                                         {{ $membership->member_number }} · bergabung {{ $membership->joined_at->format('d M Y') }}
                                     </p>
+                                    @if ($membership->loyaltyWallets->isNotEmpty())
+                                        <p class="mt-1 text-xs font-medium text-neutral-600 dark:text-neutral-300">
+                                            @foreach ($membership->loyaltyWallets as $wallet)
+                                                {{ $wallet->program?->name ?? 'Program' }}: {{ $wallet->balance_stamps }} stamp{{ ! $loop->last ? ' · ' : '' }}
+                                            @endforeach
+                                        </p>
+                                    @endif
                                 </div>
                                 <span class="ml-3 shrink-0 text-xs font-semibold uppercase tracking-wide {{ $membership->status->isActive() ? 'text-emerald-600 dark:text-emerald-400' : 'text-neutral-500 dark:text-neutral-400' }}">
                                     {{ $membership->status->label() }}

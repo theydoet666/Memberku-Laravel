@@ -33,6 +33,7 @@
 - `loyalty_program_versions`: snapshot JSON immutable program + aturan untuk versioning.
 - `loyalty_wallets`: saldo per membership, program, dan cycle.
 - `stamp_ledgers`: append-only ledger.
+- `stamp_lot_consumptions`: pemakaian lot earn/adjustment positif untuk expiry dan reversal.
 - `loyalty_rewards`: reward katalog.
 - `reward_redemptions`: proses penukaran.
 - `redemption_tokens`: token QR sekali pakai.
@@ -68,6 +69,14 @@
 20. `loyalty_stamp_rules.rule_type` memakai enum `per_transaction`, `amount_threshold`, `item_based`; konfigurasi item disimpan di `item_rule_json`.
 21. `loyalty_program_versions` unik pada `(loyalty_program_id, version_number)` dan menyimpan snapshot program + rules saat dibuat/diaktifkan/diubah ketika status bukan `draft`.
 22. Program aktif yang periodenya tumpang tindih wajib memakai `stacking_mode` yang sama dan `priority` berbeda; stacking `priority` mewajibkan prioritas aturan unik.
+23. `transactions` unik pada `(business_id, transaction_number)` dan `(business_id, idempotency_key)`; counter `businesses.transaction_number_sequence` menghasilkan `TRX-{6 digit}` per usaha.
+24. `transactions.refunded_amount` menyimpan total refund kumulatif; `reversed_stamps` menyimpan stamp yang sudah dibalik agar partial refund tidak menggandakan reversal.
+25. `transactions.rule_snapshot` menyimpan program, versi, rules, dan hasil evaluasi server-side saat transaksi diselesaikan.
+26. `transaction_items.line_total` dihitung server-side dari `quantity × unit_price`; nilai dari client tidak dipercaya.
+27. `loyalty_wallets` memiliki `CHECK (balance_stamps >= 0)`; saldo selalu di-update dalam transaksi database yang sama dengan ledger.
+28. `stamp_ledgers` append-only tanpa `updated_at`; model menolak update/delete. Unique `(business_id, idempotency_key)` menjadi lapisan deduplikasi kedua.
+29. `stamp_lot_consumptions` menautkan ledger `earn`/adjustment positif ke ledger konsumsi; sisa lot = delta − total konsumsi, dialokasikan FIFO.
+30. `idempotency_keys` unik pada `(business_id, scope, idempotency_key)` dan menyimpan hash payload + referensi resource hasil.
 
 ## 4. SQL Baseline
 

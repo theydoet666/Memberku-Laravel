@@ -241,7 +241,7 @@ npm run build                 # built (empty chunk warning only)
 
 ## Phase 05 — Loyalty Program & Stamp Rules
 
-**Status:** Selesai  
+**Status:** Selesai
 **Tanggal:** 14 Desember 2026
 
 | # | Item | Bukti | Status |
@@ -277,3 +277,45 @@ npm run build                 # built (empty chunk warning only)
 - Expiry per lot untuk `deduct_cost` diputuskan memakai `stamp_lot_consumptions` pada Phase 06 (lihat `TECHNICAL_DECISIONS.md`).
 - Program `ended` bersifat terminal dan tidak dapat diubah/dihapus; hanya `draft` yang boleh dihapus.
 - `loyalty.view` untuk owner/manager/staff; `loyalty.manage` hanya owner/manager. Resource tenant lain menghasilkan 404.
+
+---
+
+## Phase 06 — Transactions & Stamp Engine
+
+**Status:** Selesai
+**Tanggal:** 14 Desember 2026
+
+| # | Item | Bukti | Status |
+|---|---|---|---|
+| 1 | Transaksi manual staff untuk membership tenant | `TransactionService`, Volt `transactions.index/create/show` | [x] |
+| 2 | Item transaksi dan perhitungan total server-side | `transaction_items.line_total` dihitung dari qty × harga; total divalidasi service | [x] |
+| 3 | Status draf/completed/voided/refunded/partially_refunded | Enum `TransactionStatus` + transisi; hanya completed memberi stamp | [x] |
+| 4 | Nomor transaksi unik per usaha | Counter `businesses.transaction_number_sequence` + `lockForUpdate`; `TRX-000001` | [x] |
+| 5 | Idempotency create/complete/void/refund/adjustment | `idempotency_keys` unik `(business_id, scope, key)` + hash payload | [x] |
+| 6 | Wallet per membership/program/cycle | `loyalty_wallets` + unique + `CHECK balance_stamps >= 0` | [x] |
+| 7 | Ledger append-only | `stamp_ledgers` tanpa update/delete; guard model | [x] |
+| 8 | Earn server-side per transaksi/nominal/item | `StampRuleEvaluator` dipanggil `TransactionService::complete` | [x] |
+| 9 | Expiry per lot idempotent | `stamp_lot_consumptions`, command `memberku:expire-stamps`, schedule 00:15 | [x] |
+| 10 | Void/refund reversal | Ledger `reversal`; partial refund proporsional kumulatif dengan `reversed_stamps` | [x] |
+| 11 | Reversal tanpa saldo negatif | `ReversalRequiresReviewException` + audit `transaction.reversal_blocked`; tidak membuat utang | [x] |
+| 12 | Adjustment manual | Ledger `adjustment`, izin `loyalty.manage`, alasan wajib, konsumsi lot FIFO | [x] |
+| 13 | Reconciliation wallet-ledger | `memberku:reconcile-loyalty-wallets` + `--fix`, audit `loyalty.wallet_reconciled` | [x] |
+| 14 | Riwayat transaksi/stamp staff & customer | `membership.show`, `membership.history`, dashboard saldo | [x] |
+| 15 | Permission dan isolasi tenant | `TransactionPolicy`, `transaction.view/create/void`; cross-tenant 404 | [x] |
+| 16 | Test service/HTTP/command | 30 test Phase 06; total suite 243 passed / 686 assertions | [x] |
+| 17 | Dokumentasi | `docs/TRANSACTIONS.md`; README, DATABASE, ERD, role matrix, TECHNICAL_DECISIONS diperbarui | [x] |
+
+### Command dan hasil aktual
+
+```powershell
+php artisan migrate --force   # 7 migration Phase 06 DONE
+php artisan test              # 243 passed (686 assertions)
+vendor/bin/pint --test        # passed
+npm run build                 # dijalankan setelah dokumentasi
+```
+
+### Catatan
+
+- Reward/redemption/QR redemption tetap Phase 07.
+- Konkurensi memakai row lock + unique constraint; simulasi proses paralel penuh dibatasi environment Windows pengembangan.
+- Reconciliation tidak membuat ledger baru; hanya menyelaraskan ringkasan saldo.

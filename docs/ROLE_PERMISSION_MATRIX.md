@@ -85,7 +85,7 @@ Undangan staff memakai token acak yang disimpan sebagai hash SHA-256, berlaku 7 
 | Tenant context | `ResolveBusinessContext` + `BusinessContextResolver` | Validasi `business_users` aktif pada usaha `active`; simpan usaha di session sebagai hint saja |
 | Onboarding context | `ResolveOnboardingContext` | Hanya owner aktif pada usaha `pending`/`active`; `suspended`/`archived` ditolak |
 | Platform context | `EnsureSuperAdmin` | Hanya `platform_role = super_admin`, tercatat di audit |
-| Policy | `BusinessPolicy`, `BusinessUserPolicy`, `LoyaltyProgramPolicy` | Authorization per resource |
+| Policy | `BusinessPolicy`, `BusinessUserPolicy`, `LoyaltyProgramPolicy`, `MembershipPolicy`, `TransactionPolicy` | Authorization per resource |
 | Query scoping | `BusinessContext::owns()` + route binding | Resource tenant lain → 403/404, bukan data |
 | Service | `BusinessService`, `BusinessUserService`, `BusinessInvitationService` | Pemeriksaan status usaha + policy sebelum perubahan profil, role, undangan, dan status |
 | Database | unique `(business_id, user_id)`, unique `businesses.slug`, unique `business_invitations.token_hash` | Cegah duplikasi membership, slug global, dan token ganda |
@@ -122,6 +122,15 @@ Undangan staff memakai token acak yang disimpan sebagai hash SHA-256, berlaku 7 
 | `loyalty.rule_created` | Aturan stamp ditambahkan |
 | `loyalty.rule_updated` | Aturan stamp diubah |
 | `loyalty.rule_deleted` | Aturan stamp dihapus |
+| `transaction.created` | Draf transaksi dibuat |
+| `transaction.updated` | Draf transaksi diubah |
+| `transaction.completed` | Transaksi selesai dan stamp dihitung |
+| `transaction.voided` | Transaksi di-void dan stamp dibalik |
+| `transaction.refunded` | Refund dicatat dan stamp disesuaikan |
+| `transaction.reversal_blocked` | Reversal ditolak karena stamp sudah dipakai |
+| `loyalty.stamps_adjusted` | Penyesuaian stamp manual |
+| `loyalty.stamps_expired` | Lot stamp kedaluwarsa |
+| `loyalty.wallet_reconciled` | Saldo wallet diselaraskan dengan ledger |
 
 Metadata audit tidak boleh memuat password, raw token QR, session, OTP, atau data pribadi berlebihan.
 
@@ -133,3 +142,11 @@ Metadata audit tidak boleh memuat password, raw token QR, session, OTP, atau dat
 - `loyalty.view` membuka daftar dan detail program untuk owner, manager, dan staff. `loyalty.manage` (owner/manager) diperlukan untuk CRUD program, aturan, dan perubahan status; service memeriksa ulang izin ini.
 - Permission `transaction`, `reward`, dan `report` baru berupa matrix; implementasi fitur mengikuti phase masing-masing.
 - Kartu digital menampilkan identitas member saja; saldo stamp, riwayat transaksi, dan reward belum tersedia (Phase 06+).
+
+## 9. Batas Phase 06
+
+- Transaksi manual dilayani `TransactionService`; staff dengan `transaction.create` dapat membuat draf dan menyelesaikan transaksi.
+- Void/refund memerlukan `transaction.void` (owner/manager). Staff hanya dapat melihat transaksi.
+- Customer hanya dapat membuka riwayat membership miliknya pada `/my/memberships/{membership}/history`.
+- Wallet, ledger, expiry, adjustment, dan reconciliation sudah aktif; reward/redemption tetap Phase 07.
+- Resource transaksi tenant lain menghasilkan 404; aksi tulis memeriksa izin dan kepemilikan usaha di service.

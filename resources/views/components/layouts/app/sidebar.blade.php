@@ -96,6 +96,15 @@
                             >Program loyalitas</flux:navlist.item>
                         @endif
 
+                        @if ($currentBusiness->isActive() && $navUser->hasBusinessPermission($currentBusiness, \App\Domain\Tenant\Enums\Permission::TransactionView))
+                            <flux:navlist.item
+                                icon="receipt-percent"
+                                :href="route('business.transactions.index', $currentBusiness)"
+                                :current="request()->routeIs('business.transactions*')"
+                                wire:navigate
+                            >Transaksi</flux:navlist.item>
+                        @endif
+
                         @if ($navUser->hasBusinessPermission($currentBusiness, \App\Domain\Tenant\Enums\Permission::BusinessUpdate))
                             <flux:navlist.item
                                 icon="cog-6-tooth"
