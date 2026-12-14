@@ -60,7 +60,7 @@ composer show -a laravel/framework
 | 06 | Transactions & Stamp Engine | **Selesai** |
 | 07 | Rewards & Redemption | **Selesai** |
 | 08 | Customer Experience & Notifications | **Selesai** |
-| 09 | Reports, Import/Export & Audit | Belum dimulai |
+| 09 | Reports, Import/Export & Audit | **Selesai** |
 | 10 | SaaS Subscription & Platform Operations | Belum dimulai |
 | 11 | Security Hardening & Production Launch | Belum dimulai |
 
@@ -405,3 +405,38 @@ npm run build                 # built (empty chunk warning only)
 - Tidak ada saldo stamp global lintas usaha; nama usaha selalu tampil pada kartu, histori, dan body notifikasi.
 - Service worker offline caching penuh, web push, preferensi per usaha, dan digest ditunda (Phase 09+/khusus).
 - Laporan/import-export tetap Phase 09.
+
+---
+
+## Phase 09 — Reports, Import/Export & Audit
+
+**Status:** Selesai
+**Tanggal:** 14 Desember 2026
+
+| # | Item | Bukti | Status |
+|---|---|---|---|
+| 1 | Dashboard owner & ringkasan metrik | `ReportingService::summary()`, `BusinessDashboardController`, `business/dashboard.blade.php` | [x] |
+| 2 | Filter tanggal (timezone usaha), program, status, staff, reward | `ReportFilters` + konversi UTC per `businesses.timezone`, Volt `reports.index` | [x] |
+| 3 | Member listing, pagination & segmen filter dasar | `ReportingService::memberSegmentQuery()`, Volt `membership.index` (`paginate(20)`) | [x] |
+| 4 | Queued CSV export dengan tenant scoping & minimasi PII | `report_exports`, `ReportExportService`, `GenerateReportExportJob`, `ReportExportPolicy`, masking email/HP, proteksi formula CSV | [x] |
+| 5 | Import member CSV (dry-run preview, validasi, duplikat, error report) | `MemberImportService::preview()/execute()`, Volt `membership.import` | [x] |
+| 6 | Audit log viewer owner/manager & super admin | `AuditQueryService`, Volt `audit.index` (`/app/{business}/audit`), Volt `platform.audit` (`/platform/audit`) | [x] |
+| 7 | Wallet-ledger reconciliation report | `WalletReconciliationService::inspectForBusiness()` di `reports.index` | [x] |
+| 8 | Laporan reward & stok | `ReportingService::rewardAndStockReport()` | [x] |
+| 9 | Test Phase 09 & full suite | 7 test Phase 09 (58 assertions); total suite 323 passed / 980 assertions | [x] |
+| 10 | Dokumentasi | `docs/REPORTING.md`, `docs/ROLE_PERMISSION_MATRIX.md`, `docs/PHASE_CHECKLIST.md` diperbarui | [x] |
+
+### Command dan hasil aktual
+
+```powershell
+php artisan migrate --force   # 1 migration Phase 09 (report_exports) DONE
+php artisan test              # 323 passed (980 assertions)
+php vendor/bin/pint --test    # passed
+npm run build                 # built in 1.82s
+```
+
+### Catatan
+
+- Export menggunakan CSV ber-BOM UTF-8 agar kompatibel dengan Excel tanpa menambah dependency berat (`phpspreadsheet`), diproses via queue job (`GenerateReportExportJob`) dengan `chunkById(500)`.
+- Import member CSV bersifat idempoten dan hanya mendaftarkan akun user yang sudah terdaftar (mencegah pembuatan akun global tanpa verifikasi).
+- SaaS subscription & platform billing tetap Phase 10.

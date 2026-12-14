@@ -53,6 +53,11 @@ class BusinessPolicy
         return $user->hasBusinessPermission($business, Permission::ReportView);
     }
 
+    public function exportReports(User $user, Business $business): bool
+    {
+        return $user->hasBusinessPermission($business, Permission::ReportExport);
+    }
+
     public function viewLoyalty(User $user, Business $business): bool
     {
         return $user->hasBusinessPermission($business, Permission::LoyaltyView);

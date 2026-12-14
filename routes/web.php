@@ -4,6 +4,7 @@ use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\Platform\PlatformDashboardController;
 use App\Http\Controllers\Tenant\BusinessDashboardController;
 use App\Http\Controllers\Tenant\BusinessEntryController;
+use App\Http\Controllers\Tenant\ReportExportDownloadController;
 use App\Http\Controllers\Tenant\TeamMemberController;
 use Illuminate\Support\Facades\Route;
 use Livewire\Volt\Volt;
@@ -72,6 +73,9 @@ Route::middleware(['auth', 'verified', 'business.context'])->group(function () {
     Volt::route('app/{business}/members/scan', 'membership.scan')
         ->name('business.members.scan');
 
+    Volt::route('app/{business}/members/import', 'membership.import')
+        ->name('business.members.import');
+
     Volt::route('app/{business}/members/{membership}', 'membership.show')
         ->name('business.members.show');
 
@@ -101,6 +105,15 @@ Route::middleware(['auth', 'verified', 'business.context'])->group(function () {
 
     Volt::route('app/{business}/redemptions/{redemption}', 'redemptions.show')
         ->name('business.redemptions.show');
+
+    Volt::route('app/{business}/reports', 'reports.index')
+        ->name('business.reports.index');
+
+    Route::get('app/{business}/reports/exports/{reportExport}/download', ReportExportDownloadController::class)
+        ->name('business.reports.exports.download');
+
+    Volt::route('app/{business}/audit', 'audit.index')
+        ->name('business.audit.index');
 });
 
 Route::middleware(['auth', 'verified', 'super.admin'])->group(function () {
@@ -112,6 +125,9 @@ Route::middleware(['auth', 'verified', 'super.admin'])->group(function () {
 
     Volt::route('platform/categories', 'platform.categories')
         ->name('platform.categories');
+
+    Volt::route('platform/audit', 'platform.audit')
+        ->name('platform.audit');
 });
 
 require __DIR__.'/auth.php';

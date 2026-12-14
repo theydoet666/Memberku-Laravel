@@ -2,19 +2,23 @@
 
 use App\Domain\Membership\MembershipService;
 use App\Domain\Membership\QrCodeService;
+use App\Domain\Reporting\ReportingService;
 use App\Domain\Tenant\BusinessContext;
 use App\Domain\Tenant\Enums\Permission;
 use App\Models\Business;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Str;
 use Livewire\Attributes\Computed;
 use Livewire\Attributes\Layout;
 use Livewire\Volt\Component;
+use Livewire\WithPagination;
 
 new #[Layout('components.layouts.app')] class extends Component {
+    use WithPagination;
+
     public Business $business;
     public bool $canManage = false;
     public string $search = '';
+    public string $segment = 'all';
     public string $identifier = '';
 
     public function mount(Business $business, BusinessContext $context): void
@@ -29,30 +33,20 @@ new #[Layout('components.layouts.app')] class extends Component {
     #[Computed]
     public function members()
     {
-        $query = $this->business->memberships()
-            ->with('customer')
-            ->orderByDesc('joined_at');
-
-        $term = trim($this->search);
-
-        if ($term !== '') {
-            $like = '%'.$term.'%';
-
-            $query->where(function ($query) use ($term, $like): void {
-                $query->where('member_number', 'like', $like)
-                    ->orWhereHas('customer', function ($query) use ($like): void {
-                        $query->where('name', 'like', $like)
-                            ->orWhere('email', 'like', $like)
-                            ->orWhere('phone', 'like', $like);
-                    });
-            });
-        }
-
-        return $query->get();
+        return app(ReportingService::class)
+            ->memberSegmentQuery($this->business, $this->segment, $this->search)
+            ->paginate(20);
     }
 
     public function updatedSearch(): void
     {
+        $this->resetPage();
+        unset($this->members);
+    }
+
+    public function updatedSegment(): void
+    {
+        $this->resetPage();
         unset($this->members);
     }
 
@@ -107,9 +101,16 @@ new #[Layout('components.layouts.app')] class extends Component {
             <flux:subheading>Daftar member usaha ini. Data customer hanya dari usaha ini.</flux:subheading>
         </div>
 
-        <flux:button :href="route('business.dashboard', $business)" wire:navigate icon="arrow-left">
-            Dashboard
-        </flux:button>
+        <div class="flex flex-wrap gap-2">
+            @if ($canManage)
+                <flux:button :href="route('business.members.import', $business)" wire:navigate icon="arrow-up-tray">
+                    Import CSV
+                </flux:button>
+            @endif
+            <flux:button :href="route('business.dashboard', $business)" wire:navigate icon="arrow-left">
+                Dashboard
+            </flux:button>
+        </div>
     </div>
 
     @if (session('status'))
@@ -122,11 +123,18 @@ new #[Layout('components.layouts.app')] class extends Component {
         <section class="rounded-xl border border-neutral-200 bg-white p-6 dark:border-neutral-700 dark:bg-neutral-900">
             <div class="flex flex-wrap items-center justify-between gap-3">
                 <h2 class="text-base font-semibold">Daftar member</h2>
-                <span class="text-xs text-neutral-500 dark:text-neutral-400">{{ $this->members->count() }} member</span>
+                <span class="text-xs text-neutral-500 dark:text-neutral-400">{{ $this->members->total() }} member</span>
             </div>
 
-            <div class="mt-4">
+            <div class="mt-4 grid gap-3 sm:grid-cols-[minmax(0,1fr)_200px]">
                 <flux:input wire:model.live.debounce.300ms="search" placeholder="Cari nama, email, HP, atau nomor member..." icon="magnifying-glass" />
+                <select wire:model.live="segment" class="rounded-lg border border-neutral-300 bg-white px-3 py-2 text-sm dark:border-neutral-700 dark:bg-neutral-800">
+                    <option value="all">Semua segmen</option>
+                    <option value="active">Member aktif</option>
+                    <option value="with_stamps">Punya saldo stamp</option>
+                    <option value="no_transactions">Belum pernah transaksi</option>
+                    <option value="new_30d">Bergabung 30 hari terakhir</option>
+                </select>
             </div>
 
             <div class="mt-4 divide-y divide-neutral-200 dark:divide-neutral-700">
@@ -153,6 +161,10 @@ new #[Layout('components.layouts.app')] class extends Component {
                         Belum ada member{{ $search !== '' ? ' yang cocok dengan pencarian' : '' }}.
                     </p>
                 @endforelse
+            </div>
+
+            <div class="mt-4">
+                {{ $this->members->links() }}
             </div>
         </section>
 

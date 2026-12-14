@@ -130,6 +130,24 @@
                             >Transaksi</flux:navlist.item>
                         @endif
 
+                        @if ($currentBusiness->isActive() && $navUser->hasBusinessPermission($currentBusiness, \App\Domain\Tenant\Enums\Permission::ReportView))
+                            <flux:navlist.item
+                                icon="chart-bar"
+                                :href="route('business.reports.index', $currentBusiness)"
+                                :current="request()->routeIs('business.reports*')"
+                                wire:navigate
+                            >Laporan</flux:navlist.item>
+                        @endif
+
+                        @if ($currentBusiness->isActive() && $navUser->hasBusinessPermission($currentBusiness, \App\Domain\Tenant\Enums\Permission::AuditView))
+                            <flux:navlist.item
+                                icon="shield-check"
+                                :href="route('business.audit.index', $currentBusiness)"
+                                :current="request()->routeIs('business.audit*')"
+                                wire:navigate
+                            >Audit Log</flux:navlist.item>
+                        @endif
+
                         @if ($navUser->hasBusinessPermission($currentBusiness, \App\Domain\Tenant\Enums\Permission::BusinessUpdate))
                             <flux:navlist.item
                                 icon="cog-6-tooth"
@@ -151,6 +169,9 @@
                         </flux:navlist.item>
                         <flux:navlist.item icon="tag" :href="route('platform.categories')" :current="request()->routeIs('platform.categories')" wire:navigate>
                             Kategori
+                        </flux:navlist.item>
+                        <flux:navlist.item icon="shield-check" :href="route('platform.audit')" :current="request()->routeIs('platform.audit')" wire:navigate>
+                            Audit Platform
                         </flux:navlist.item>
                     </flux:navlist.group>
                 @endif

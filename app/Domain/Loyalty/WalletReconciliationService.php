@@ -3,8 +3,10 @@
 namespace App\Domain\Loyalty;
 
 use App\Domain\Audit\ActivityLogger;
+use App\Models\Business;
 use App\Models\LoyaltyWallet;
 use App\Models\StampLedger;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\DB;
 
 class WalletReconciliationService
@@ -16,9 +18,28 @@ class WalletReconciliationService
      */
     public function inspect(): array
     {
+        return $this->inspectQuery(LoyaltyWallet::query());
+    }
+
+    /**
+     * @return list<array{wallet_id: int, business_id: int, stored: int, expected: int, difference: int}>
+     */
+    public function inspectForBusiness(Business $business): array
+    {
+        return $this->inspectQuery(
+            LoyaltyWallet::query()->where('business_id', $business->getKey()),
+        );
+    }
+
+    /**
+     * @param  Builder<LoyaltyWallet>  $query
+     * @return list<array{wallet_id: int, business_id: int, stored: int, expected: int, difference: int}>
+     */
+    private function inspectQuery(Builder $query): array
+    {
         $mismatches = [];
 
-        LoyaltyWallet::query()
+        $query
             ->orderBy('id')
             ->chunkById(200, function ($wallets) use (&$mismatches): void {
                 foreach ($wallets as $wallet) {

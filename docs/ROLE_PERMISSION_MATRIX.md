@@ -141,6 +141,9 @@ Undangan staff memakai token acak yang disimpan sebagai hash SHA-256, berlaku 7 
 | `redemption.cancelled` | Penukaran dibatalkan (metadata `stamps_restored`, `reason`) |
 | `redemption.expired` | Penukaran pending kedaluwarsa |
 | `redemption.token_reissued` | Token QR diterbitkan ulang |
+| `report.export_requested` | Permintaan export laporan dibuat |
+| `report.export_completed` | Export CSV selesai dibuat |
+| `membership.imported` | Import member CSV dijalankan (ringkasan jumlah saja) |
 
 Metadata audit tidak boleh memuat password, raw token QR, session, OTP, atau data pribadi berlebihan.
 
@@ -174,3 +177,10 @@ Metadata audit tidak boleh memuat password, raw token QR, session, OTP, atau dat
 - Customer hanya dapat melihat/menandai baca notifikasi miliknya sendiri (`NotificationPolicy` + query scoped `user_id`); tidak ada route resource dengan ID mentah.
 - Preferensi notifikasi (`/settings/notifications`) hanya untuk akun terverifikasi; bersifat global per akun, bukan per usaha.
 - Tidak ada role tenant baru; notifikasi bukan sumber authorization.
+
+## 12. Batas Phase 09
+
+- `report.view` (`owner`, `manager`) membuka laporan analitik, stok reward, dan rekonsiliasi wallet–ledger (`/app/{business}/reports`). `report.export` (`owner`, `manager`) diperlukan untuk membuat dan mengunduh queued CSV export (`ReportExportPolicy`).
+- `audit.view` (`owner`, `manager`) membuka audit log usaha (`/app/{business}/audit`) yang bersifat hanya-baca dan terisolasi per tenant; `staff` ditolak 403.
+- `/platform/audit` hanya dapat diakses `super_admin` melalui middleware `super.admin`.
+- Import member CSV (`/app/{business}/members/import`) memerlukan `membership.manage` dan hanya mendaftarkan akun yang sudah terdaftar secara idempoten.

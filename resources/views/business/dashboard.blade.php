@@ -13,6 +13,12 @@
             </div>
 
             <div class="flex flex-wrap items-center gap-2 text-sm">
+                @if ($context->can(\App\Domain\Tenant\Enums\Permission::ReportView))
+                    <flux:button size="sm" :href="route('business.reports.index', $context->business)" wire:navigate icon="chart-bar">
+                        Laporan
+                    </flux:button>
+                @endif
+
                 @if ($context->can(\App\Domain\Tenant\Enums\Permission::StaffView))
                     <flux:button size="sm" :href="route('business.team', $context->business)" wire:navigate icon="users">
                         Tim
@@ -60,6 +66,42 @@
             </section>
         </div>
 
+        @if ($summary !== null)
+            <section class="rounded-xl border border-neutral-200 bg-white p-6 dark:border-neutral-700 dark:bg-neutral-900">
+                <div class="flex flex-wrap items-center justify-between gap-3">
+                    <div>
+                        <h2 class="text-base font-semibold">Ringkasan 30 hari terakhir</h2>
+                        <p class="text-xs text-neutral-500 dark:text-neutral-400">Dihitung dari ledger dan transaksi tervalidasi.</p>
+                    </div>
+                    <flux:button size="sm" :href="route('business.reports.index', $context->business)" wire:navigate>
+                        Buka laporan lengkap
+                    </flux:button>
+                </div>
+
+                <div class="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                    <div class="rounded-lg border border-neutral-200 p-4 dark:border-neutral-700">
+                        <p class="text-xs text-neutral-500 dark:text-neutral-400">Member aktif / baru</p>
+                        <p class="mt-1 text-xl font-semibold">{{ $summary['active_members'] }} <span class="text-sm font-normal text-neutral-500">(+{{ $summary['new_members'] }})</span></p>
+                    </div>
+                    <div class="rounded-lg border border-neutral-200 p-4 dark:border-neutral-700">
+                        <p class="text-xs text-neutral-500 dark:text-neutral-400">Transaksi selesai</p>
+                        <p class="mt-1 text-xl font-semibold">{{ $summary['transactions_completed'] }}</p>
+                        <p class="mt-0.5 text-xs text-neutral-500 dark:text-neutral-400">{{ $context->business->currency }} {{ number_format((float) $summary['transactions_revenue'], 0, ',', '.') }}</p>
+                    </div>
+                    <div class="rounded-lg border border-neutral-200 p-4 dark:border-neutral-700">
+                        <p class="text-xs text-neutral-500 dark:text-neutral-400">Stamp earned / redeemed</p>
+                        <p class="mt-1 text-xl font-semibold">+{{ $summary['stamps_earned'] }} / -{{ $summary['stamps_redeemed'] }}</p>
+                        <p class="mt-0.5 text-xs text-neutral-500 dark:text-neutral-400">Expired {{ $summary['stamps_expired'] }} · Adj {{ $summary['stamps_adjusted'] }}</p>
+                    </div>
+                    <div class="rounded-lg border border-neutral-200 p-4 dark:border-neutral-700">
+                        <p class="text-xs text-neutral-500 dark:text-neutral-400">Penukaran reward</p>
+                        <p class="mt-1 text-xl font-semibold">{{ $summary['redemptions_confirmed'] + $summary['redemptions_fulfilled'] }}</p>
+                        <p class="mt-0.5 text-xs text-neutral-500 dark:text-neutral-400">Fulfilled {{ $summary['redemptions_fulfilled'] }} · Batal {{ $summary['redemptions_cancelled'] }}</p>
+                    </div>
+                </div>
+            </section>
+        @endif
+
         <section class="rounded-xl border border-neutral-200 bg-white p-6 dark:border-neutral-700 dark:bg-neutral-900">
             <div class="flex flex-wrap items-center justify-between gap-3">
                 <h2 class="text-base font-semibold">Permission aktif</h2>
@@ -76,7 +118,43 @@
         </section>
 
         @if ($members->isNotEmpty())
+            @if ($summary !== null)
             <section class="rounded-xl border border-neutral-200 bg-white p-6 dark:border-neutral-700 dark:bg-neutral-900">
+                <div class="flex flex-wrap items-center justify-between gap-3">
+                    <div>
+                        <h2 class="text-base font-semibold">Ringkasan 30 hari terakhir</h2>
+                        <p class="text-xs text-neutral-500 dark:text-neutral-400">Dihitung dari ledger dan transaksi tervalidasi.</p>
+                    </div>
+                    <flux:button size="sm" :href="route('business.reports.index', $context->business)" wire:navigate>
+                        Buka laporan lengkap
+                    </flux:button>
+                </div>
+
+                <div class="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                    <div class="rounded-lg border border-neutral-200 p-4 dark:border-neutral-700">
+                        <p class="text-xs text-neutral-500 dark:text-neutral-400">Member aktif / baru</p>
+                        <p class="mt-1 text-xl font-semibold">{{ $summary['active_members'] }} <span class="text-sm font-normal text-neutral-500">(+{{ $summary['new_members'] }})</span></p>
+                    </div>
+                    <div class="rounded-lg border border-neutral-200 p-4 dark:border-neutral-700">
+                        <p class="text-xs text-neutral-500 dark:text-neutral-400">Transaksi selesai</p>
+                        <p class="mt-1 text-xl font-semibold">{{ $summary['transactions_completed'] }}</p>
+                        <p class="mt-0.5 text-xs text-neutral-500 dark:text-neutral-400">{{ $context->business->currency }} {{ number_format((float) $summary['transactions_revenue'], 0, ',', '.') }}</p>
+                    </div>
+                    <div class="rounded-lg border border-neutral-200 p-4 dark:border-neutral-700">
+                        <p class="text-xs text-neutral-500 dark:text-neutral-400">Stamp earned / redeemed</p>
+                        <p class="mt-1 text-xl font-semibold">+{{ $summary['stamps_earned'] }} / -{{ $summary['stamps_redeemed'] }}</p>
+                        <p class="mt-0.5 text-xs text-neutral-500 dark:text-neutral-400">Expired {{ $summary['stamps_expired'] }} · Adj {{ $summary['stamps_adjusted'] }}</p>
+                    </div>
+                    <div class="rounded-lg border border-neutral-200 p-4 dark:border-neutral-700">
+                        <p class="text-xs text-neutral-500 dark:text-neutral-400">Penukaran reward</p>
+                        <p class="mt-1 text-xl font-semibold">{{ $summary['redemptions_confirmed'] + $summary['redemptions_fulfilled'] }}</p>
+                        <p class="mt-0.5 text-xs text-neutral-500 dark:text-neutral-400">Fulfilled {{ $summary['redemptions_fulfilled'] }} · Batal {{ $summary['redemptions_cancelled'] }}</p>
+                    </div>
+                </div>
+            </section>
+        @endif
+
+        <section class="rounded-xl border border-neutral-200 bg-white p-6 dark:border-neutral-700 dark:bg-neutral-900">
                 <div class="flex flex-wrap items-center justify-between gap-3">
                     <h2 class="text-base font-semibold">Tim usaha</h2>
                     <span class="text-xs text-neutral-500 dark:text-neutral-400">Hanya data usaha ini</span>
