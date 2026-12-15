@@ -47,6 +47,7 @@ enum BusinessRole: string
                 Permission::ReportExport,
                 Permission::SettingView,
                 Permission::AuditView,
+                Permission::BillingView,
             ],
             self::Staff => [
                 Permission::BusinessView,

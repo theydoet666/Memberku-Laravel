@@ -10,6 +10,18 @@
             </div>
 
             <div class="flex flex-wrap gap-2">
+                <flux:button :href="route('platform.subscriptions')" wire:navigate icon="credit-card">
+                    Langganan
+                </flux:button>
+                <flux:button :href="route('platform.plans')" wire:navigate icon="rectangle-stack">
+                    Paket
+                </flux:button>
+                <flux:button :href="route('platform.usage')" wire:navigate icon="chart-bar">
+                    Pemakaian
+                </flux:button>
+                <flux:button :href="route('platform.operations')" wire:navigate icon="server-stack">
+                    Operasional
+                </flux:button>
                 <flux:button :href="route('platform.businesses')" wire:navigate icon="building-storefront">
                     Kelola usaha
                 </flux:button>
@@ -55,6 +67,23 @@
 
         <section class="rounded-xl border border-neutral-200 bg-white p-6 dark:border-neutral-700 dark:bg-neutral-900">
             <div class="flex flex-wrap items-center justify-between gap-3">
+                <h2 class="text-base font-semibold">Status langganan</h2>
+                <flux:link :href="route('platform.subscriptions')" wire:navigate>Kelola langganan</flux:link>
+            </div>
+            <div class="mt-4 grid gap-3 sm:grid-cols-3 lg:grid-cols-6">
+                @foreach ($subscriptionSummary as $status => $count)
+                    <div class="rounded-lg border border-neutral-200 p-3 dark:border-neutral-700">
+                        <p class="text-xs uppercase tracking-wide text-neutral-500 dark:text-neutral-400">
+                            {{ \App\Domain\Platform\Enums\SubscriptionStatus::from($status)->label() }}
+                        </p>
+                        <p class="mt-1 text-xl font-semibold">{{ number_format($count) }}</p>
+                    </div>
+                @endforeach
+            </div>
+        </section>
+
+        <section class="rounded-xl border border-neutral-200 bg-white p-6 dark:border-neutral-700 dark:bg-neutral-900">
+            <div class="flex flex-wrap items-center justify-between gap-3">
                 <h2 class="text-base font-semibold">Usaha terbaru</h2>
                 <flux:link :href="route('platform.businesses')" wire:navigate>Lihat semua</flux:link>
             </div>
@@ -70,6 +99,9 @@
                                 <p class="text-xs text-neutral-500 dark:text-neutral-400">
                                     {{ $business->category?->name ?? 'Tanpa kategori' }} ·
                                     {{ $business->businessUsers->first()?->user?->name ?? 'Tanpa owner' }}
+                                    @if ($business->subscription)
+                                        · {{ $business->subscription->plan?->name ?? 'Tanpa paket' }}
+                                    @endif
                                 </p>
                             </div>
                             <span class="rounded-full border border-neutral-300 px-2.5 py-1 text-xs font-semibold text-neutral-700 dark:border-neutral-600 dark:text-neutral-300">

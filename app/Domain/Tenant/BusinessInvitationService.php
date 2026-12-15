@@ -3,6 +3,7 @@
 namespace App\Domain\Tenant;
 
 use App\Domain\Audit\ActivityLogger;
+use App\Domain\Platform\SubscriptionUsageService;
 use App\Domain\Tenant\Enums\BusinessRole;
 use App\Domain\Tenant\Enums\BusinessUserStatus;
 use App\Models\Business;
@@ -20,7 +21,10 @@ class BusinessInvitationService
 {
     public const EXPIRY_DAYS = 7;
 
-    public function __construct(private ActivityLogger $logger) {}
+    public function __construct(
+        private ActivityLogger $logger,
+        private SubscriptionUsageService $subscriptionUsage,
+    ) {}
 
     /**
      * Invite an existing account to a business and send a one-time token link.
@@ -75,6 +79,10 @@ class BusinessInvitationService
         }
 
         [$invitation, $token] = DB::transaction(function () use ($business, $actor, $email, $role, $invitee, $membership): array {
+            if ($membership === null || $membership->status !== BusinessUserStatus::Invited) {
+                $this->subscriptionUsage->assertCanAddStaff($business);
+            }
+
             // Invalidate older pending invitations for the same business/email.
             BusinessInvitation::query()
                 ->where('business_id', $business->getKey())

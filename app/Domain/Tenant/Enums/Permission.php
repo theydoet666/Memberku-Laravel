@@ -34,6 +34,7 @@ enum Permission: string
     case SettingManage = 'setting.manage';
 
     case AuditView = 'audit.view';
+    case BillingView = 'billing.view';
 
     public function label(): string
     {
@@ -59,6 +60,7 @@ enum Permission: string
             self::SettingView => 'Melihat pengaturan',
             self::SettingManage => 'Mengubah pengaturan usaha',
             self::AuditView => 'Melihat audit log',
+            self::BillingView => 'Melihat langganan dan kuota',
         };
     }
 }

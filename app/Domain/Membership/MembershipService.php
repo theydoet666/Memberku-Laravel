@@ -7,6 +7,7 @@ use App\Domain\Membership\Enums\MembershipSource;
 use App\Domain\Membership\Enums\MembershipStatus;
 use App\Domain\Notifications\Enums\NotificationType;
 use App\Domain\Notifications\NotificationService;
+use App\Domain\Platform\SubscriptionUsageService;
 use App\Models\Business;
 use App\Models\Membership;
 use App\Models\MembershipCard;
@@ -22,6 +23,7 @@ class MembershipService
     public function __construct(
         private ActivityLogger $logger,
         private NotificationService $notifications,
+        private SubscriptionUsageService $subscriptionUsage,
     ) {}
 
     /**
@@ -58,6 +60,8 @@ class MembershipService
             if ($existing !== null) {
                 return $existing;
             }
+
+            $this->subscriptionUsage->assertCanAddMember($lockedBusiness);
 
             $memberNumber = $this->nextMemberNumber($lockedBusiness);
 

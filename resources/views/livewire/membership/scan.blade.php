@@ -1,10 +1,12 @@
 <?php
 
 use App\Domain\Membership\MembershipService;
+use App\Domain\Security\RateLimitGuard;
 use App\Domain\Tenant\BusinessContext;
 use App\Domain\Tenant\Enums\Permission;
 use App\Models\Business;
 use App\Models\Membership;
+use Illuminate\Support\Facades\Auth;
 use Livewire\Attributes\Layout;
 use Livewire\Volt\Component;
 
@@ -24,6 +26,15 @@ new #[Layout('components.layouts.app')] class extends Component {
 
     public function scan(MembershipService $memberships): void
     {
+        app(RateLimitGuard::class)->attempt(
+            'member-scan',
+            (string) Auth::id().':'.$this->business->getKey(),
+            30,
+            60,
+            'code',
+            'Terlalu banyak pencarian member.',
+        );
+
         $this->validate([
             'code' => ['required', 'string', 'max:200'],
         ]);

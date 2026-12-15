@@ -6,7 +6,9 @@ use App\Domain\Identity\Listeners\ActivateUserOnVerification;
 use App\Domain\Identity\Listeners\CreateCustomerProfile;
 use App\Domain\Identity\Listeners\LogSuccessfulLogin;
 use App\Domain\Identity\Listeners\LogSuccessfulLogout;
+use App\Domain\Platform\BusinessSubscriptionObserver;
 use App\Models\Business;
+use App\Models\BusinessSubscription;
 use App\Models\BusinessUser;
 use App\Models\LoyaltyProgram;
 use App\Models\LoyaltyReward;
@@ -16,6 +18,7 @@ use App\Models\ReportExport;
 use App\Models\RewardRedemption;
 use App\Models\Transaction;
 use App\Policies\BusinessPolicy;
+use App\Policies\BusinessSubscriptionPolicy;
 use App\Policies\BusinessUserPolicy;
 use App\Policies\LoyaltyProgramPolicy;
 use App\Policies\LoyaltyRewardPolicy;
@@ -31,6 +34,7 @@ use Illuminate\Auth\Events\Verified;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Facades\URL;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
@@ -48,7 +52,12 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        if (config('security.force_https') && $this->app->environment('production')) {
+            URL::forceScheme('https');
+        }
+
         Gate::policy(Business::class, BusinessPolicy::class);
+        Gate::policy(BusinessSubscription::class, BusinessSubscriptionPolicy::class);
         Gate::policy(BusinessUser::class, BusinessUserPolicy::class);
         Gate::policy(LoyaltyProgram::class, LoyaltyProgramPolicy::class);
         Gate::policy(LoyaltyReward::class, LoyaltyRewardPolicy::class);
@@ -62,6 +71,7 @@ class AppServiceProvider extends ServiceProvider
         // router, so "{business}" needs an explicit binding that respects the
         // model's slug route key. Controller routes keep using the same lookup.
         Route::model('business', Business::class);
+        Route::model('subscription', BusinessSubscription::class);
         Route::model('membership', Membership::class);
         Route::model('transaction', Transaction::class);
         Route::model('program', LoyaltyProgram::class);
@@ -74,5 +84,7 @@ class AppServiceProvider extends ServiceProvider
         Event::listen(Verified::class, ActivateUserOnVerification::class);
         Event::listen(Login::class, LogSuccessfulLogin::class);
         Event::listen(Logout::class, LogSuccessfulLogout::class);
+
+        Business::observe(BusinessSubscriptionObserver::class);
     }
 }

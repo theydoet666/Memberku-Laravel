@@ -156,7 +156,7 @@ new #[Layout('components.layouts.app')] class extends Component {
         abort_unless($this->canManage, 403);
 
         $this->validate([
-            'image' => ['required', 'image', 'max:2048'],
+            'image' => ['required', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
         ]);
 
         $path = $this->image->store('rewards', 'public');

@@ -11,6 +11,7 @@ use App\Domain\Loyalty\Enums\RuleType;
 use App\Domain\Loyalty\Enums\StackingMode;
 use App\Domain\Loyalty\Stamps\StampContext;
 use App\Domain\Loyalty\Stamps\StampEvaluation;
+use App\Domain\Platform\SubscriptionUsageService;
 use App\Models\Business;
 use App\Models\LoyaltyProgram;
 use App\Models\LoyaltyProgramVersion;
@@ -31,6 +32,7 @@ class LoyaltyProgramService
         private ActivityLogger $logger,
         private LoyaltyProgramSnapshot $snapshot,
         private StampRuleEvaluator $evaluator,
+        private SubscriptionUsageService $subscriptionUsage,
     ) {}
 
     /**
@@ -44,6 +46,8 @@ class LoyaltyProgramService
         $attributes = $this->validatedProgramAttributes($business, $data);
 
         return DB::transaction(function () use ($business, $attributes, $actor): LoyaltyProgram {
+            $this->subscriptionUsage->assertCanAddProgram($business);
+
             $program = LoyaltyProgram::create([
                 ...$attributes,
                 'business_id' => $business->getKey(),

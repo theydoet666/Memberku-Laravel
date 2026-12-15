@@ -429,3 +429,31 @@ Laporan, notifikasi, dan PWA belum dimulai (Phase 08+).
 ### Batas Phase 08
 
 Service worker offline caching penuh, web push, preferensi per usaha, dan digest notifikasi ditunda. Laporan/import-export tetap Phase 09.
+
+---
+
+## 18. Catatan Implementasi Phase 10
+
+| Item | Keputusan / hasil |
+|---|---|
+| Model langganan | Satu baris `business_subscriptions` per usaha (unique `business_id`); histori append-only di `subscription_events`, bukan menimpa baris |
+| Paket | `subscription_plans` menyimpan harga, interval, hari trial, kuota, dan fitur JSON; `NULL` pada kuota berarti tanpa batas |
+| Paket default | Wajib aktif dan memuat semua fitur agar tenant existing tidak kehilangan akses; kode default dapat diatur via `PLATFORM_DEFAULT_PLAN` |
+| Status | `trial`, `active`, `past_due`, `suspended`, `cancelled`, `expired`; transisi divalidasi di `SubscriptionStatus::canTransitionTo()` dan `SubscriptionService` |
+| Akses | `trial`/`active`/`past_due` boleh operasional; `suspended`/`cancelled`/`expired` diblokir. Halaman billing tetap terbuka untuk owner/manager |
+| Masa tenggang | `past_due` menyimpan `grace_ends_at = now + PLATFORM_PAST_DUE_GRACE_DAYS`; scheduler memindahkan ke `suspended` setelah lewat |
+| Kuota | Staff/member/program dihitung live; volume transaksi memakai `subscription_usage_counters` per periode. Pengecekan memakai row lock di dalam DB transaction |
+| Konsumsi transaksi | Hanya pada transisi nyata `draft` menjadi `completed`, sehingga idempotent double-complete tidak menggandakan pemakaian |
+| Entitlement | Middleware `subscription.active` + `plan.feature:<feature>`; route fitur yang tidak tersedia menghasilkan 403 |
+| Provisioning | Observer `Business` membuat trial pada paket default saat tenant baru dibuat; migration backfill tenant lama sebagai `active` |
+| Billing | Provider-agnostic. Kolom `billing_provider`/`external_*` nullable untuk referensi manual; tidak ada API key, webhook, atau auto-charge |
+| Monitoring | `memberku:heartbeat` (scheduler) + job `RecordQueueHeartbeat` (queue) menulis `platform_heartbeats`; halaman operasional menampilkan pending/reserved/failed job |
+| Retensi | `PLATFORM_BACKUP_RETENTION_DAYS` dan `PLATFORM_DATA_RETENTION_DAYS`; prosedur di `docs/BACKUP_RESTORE.md` |
+| Test | 22 test Phase 10; total suite 345 passed / 1063 assertions |
+
+### Batas Phase 10
+
+- Provider pembayaran belum dipilih; invoice, pajak, prorasi, dan webhook billing belum diimplementasikan.
+- Backup/restore adalah runbook operasional, bukan fitur in-app.
+- Template email khusus platform belum dipisahkan dari pipeline notifikasi existing.
+- Queue worker harus berjalan agar heartbeat queue terdeteksi.

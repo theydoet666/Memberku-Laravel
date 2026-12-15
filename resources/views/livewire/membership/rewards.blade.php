@@ -2,6 +2,7 @@
 
 use App\Domain\Membership\QrCodeService;
 use App\Domain\Rewards\RedemptionService;
+use App\Domain\Security\RateLimitGuard;
 use App\Models\LoyaltyReward;
 use App\Models\Membership;
 use App\Models\RewardRedemption;
@@ -74,6 +75,15 @@ new #[Layout('components.layouts.app')] class extends Component {
 
     public function requestRedemption(int $rewardId, RedemptionService $redemptions): void
     {
+        app(RateLimitGuard::class)->attempt(
+            'redemption-request',
+            (string) $this->membership->getKey(),
+            10,
+            60,
+            'reward',
+            'Terlalu banyak permintaan penukaran.',
+        );
+
         $reward = $this->rewards->firstWhere('id', $rewardId);
 
         if ($reward === null) {
@@ -106,6 +116,15 @@ new #[Layout('components.layouts.app')] class extends Component {
 
     public function reissueToken(int $redemptionId, RedemptionService $redemptions): void
     {
+        app(RateLimitGuard::class)->attempt(
+            'redemption-reissue',
+            (string) $this->membership->getKey(),
+            10,
+            60,
+            'token',
+            'Terlalu banyak permintaan token.',
+        );
+
         $redemption = $this->membership->rewardRedemptions()
             ->whereKey($redemptionId)
             ->first();

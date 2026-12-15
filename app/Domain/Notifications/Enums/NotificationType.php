@@ -11,6 +11,7 @@ enum NotificationType: string
     case RedemptionCancelled = 'redemption_cancelled';
     case RedemptionExpired = 'redemption_expired';
     case StampsExpired = 'stamps_expired';
+    case SubscriptionStatusChanged = 'subscription_status_changed';
 
     public function label(): string
     {
@@ -22,6 +23,7 @@ enum NotificationType: string
             self::RedemptionCancelled => 'Penukaran dibatalkan',
             self::RedemptionExpired => 'Penukaran kedaluwarsa',
             self::StampsExpired => 'Stamp kedaluwarsa',
+            self::SubscriptionStatusChanged => 'Status langganan usaha',
         };
     }
 

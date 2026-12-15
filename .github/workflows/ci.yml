@@ -58,6 +58,12 @@ jobs:
       - name: Check formatting
         run: vendor/bin/pint --test
 
+      - name: Run static analysis
+        run: vendor/bin/phpstan analyse --no-progress
+
+      - name: Run Composer security audit
+        run: composer audit --no-interaction
+
       - name: Run tests
         run: php artisan test
         env:

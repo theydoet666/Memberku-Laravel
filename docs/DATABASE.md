@@ -45,6 +45,13 @@
 - `activity_logs`: audit trail.
 - `idempotency_keys`: deduplikasi request kritis.
 
+### SaaS subscription dan platform operations
+- `subscription_plans`: katalog paket, harga, kuota, fitur, dan paket default.
+- `business_subscriptions`: satu baris status langganan aktif per usaha.
+- `subscription_events`: timeline append-only perubahan langganan.
+- `subscription_usage_counters`: counter pemakaian periode (volume transaksi).
+- `platform_heartbeats`: heartbeat scheduler dan queue worker.
+
 ## 3. Aturan penting
 
 1. Unique membership: `(business_id, customer_id)`.
@@ -87,6 +94,14 @@
 38. `notifications` menyimpan `user_id` (penerima), `business_id` nullable (konteks usaha), `type`, `title`, `body`, `data` (JSON), dan `read_at`; index `(user_id, read_at, created_at)`. `business_id` memakai `nullOnDelete`.
 39. `notifications.data` tidak boleh memuat raw token/ID sensitif; hanya referensi opaque (`member_number`, `redemption_number`, `transaction_number`, jumlah stamp). Body menyertakan nama usaha sebagai konteks.
 40. `users.notification_preferences` adalah JSON `{ in_app: [kategori...], email: [kategori...] }`; kehadiran kategori berarti aktif, default semua aktif. Preferensi berlaku global per akun.
+41. `subscription_plans.code` unik. Hanya satu paket boleh `is_default = true`; paket default wajib `is_active = true` dan tidak dapat dinonaktifkan. `NULL` pada kolom limit berarti tanpa batas.
+42. `business_subscriptions.business_id` unik sehingga setiap usaha memiliki tepat satu langganan aktif. Status memakai enum `trial`, `active`, `past_due`, `suspended`, `cancelled`, `expired`.
+43. Transisi status langganan divalidasi di service, bukan hanya di UI. `subscription_events` bersifat append-only dan menyimpan `from_status`, `to_status`, `source`, `idempotency_key`, serta metadata.
+44. `subscription_events` unik pada `(business_id, idempotency_key)` untuk deduplikasi event eksternal/manual. Kolom `idempotency_key` boleh `NULL` untuk event yang tidak memerlukan deduplikasi.
+45. `subscription_usage_counters` unik pada `(business_id, metric, period_start)`; hanya metrik volume transaksi yang memakai counter, sedangkan staff/member/program dihitung live.
+46. Konsumsi kuota dilakukan dalam DB transaction dengan `lockForUpdate` pada baris langganan/counter agar batas tidak terlampaui oleh request paralel.
+47. `businesses` baru otomatis mendapat langganan trial melalui observer. Tenant lama di-backfill sebagai `active` oleh migration Phase 10.
+48. `platform_heartbeats.name` unik (`scheduler`, `queue`) dan menyimpan `last_seen_at` untuk monitoring halaman operasional.
 
 ## 4. SQL Baseline
 

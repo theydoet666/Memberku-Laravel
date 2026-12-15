@@ -13,6 +13,7 @@ use App\Domain\Loyalty\Stamps\StampItem;
 use App\Domain\Loyalty\StampWalletService;
 use App\Domain\Notifications\Enums\NotificationType;
 use App\Domain\Notifications\NotificationService;
+use App\Domain\Platform\SubscriptionUsageService;
 use App\Domain\Transactions\Enums\TransactionItemType;
 use App\Domain\Transactions\Enums\TransactionStatus;
 use App\Domain\Transactions\Exceptions\ReversalRequiresReviewException;
@@ -43,6 +44,7 @@ class TransactionService
         private StampWalletService $wallets,
         private IdempotencyService $idempotency,
         private NotificationService $notifications,
+        private SubscriptionUsageService $subscriptionUsage,
     ) {}
 
     /**
@@ -539,6 +541,8 @@ class TransactionService
                     'status' => 'Hanya transaksi draf yang dapat diselesaikan.',
                 ]);
             }
+
+            $this->subscriptionUsage->consumeTransaction($business);
 
             $programs = LoyaltyProgram::query()
                 ->where('business_id', $business->getKey())

@@ -1,0 +1,1039 @@
+parameters:
+	ignoreErrors:
+		-
+			message: '#^Access to an undefined property Illuminate\\Contracts\\Auth\\MustVerifyEmail\:\:\$status\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Domain/Identity/Listeners/ActivateUserOnVerification.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Contracts\\Auth\\MustVerifyEmail\:\:forceFill\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Domain/Identity/Listeners/ActivateUserOnVerification.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Contracts\\Auth\\Authenticatable\:\:\$platform_role\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Domain/Identity/Listeners/LogSuccessfulLogin.php
+
+		-
+			message: '#^Parameter \#2 \$actor of method App\\Domain\\Audit\\ActivityLogger\:\:log\(\) expects App\\Models\\User\|null, Illuminate\\Contracts\\Auth\\Authenticatable given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Domain/Identity/Listeners/LogSuccessfulLogin.php
+
+		-
+			message: '#^Parameter \#4 \$subject of method App\\Domain\\Audit\\ActivityLogger\:\:log\(\) expects Illuminate\\Database\\Eloquent\\Model\|null, Illuminate\\Contracts\\Auth\\Authenticatable given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Domain/Identity/Listeners/LogSuccessfulLogin.php
+
+		-
+			message: '#^Parameter \#2 \$actor of method App\\Domain\\Audit\\ActivityLogger\:\:log\(\) expects App\\Models\\User\|null, Illuminate\\Contracts\\Auth\\Authenticatable given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Domain/Identity/Listeners/LogSuccessfulLogout.php
+
+		-
+			message: '#^Parameter \#4 \$subject of method App\\Domain\\Audit\\ActivityLogger\:\:log\(\) expects Illuminate\\Database\\Eloquent\\Model\|null, Illuminate\\Contracts\\Auth\\Authenticatable given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Domain/Identity/Listeners/LogSuccessfulLogout.php
+
+		-
+			message: '#^Cannot access property \$value on string\.$#'
+			identifier: property.nonObject
+			count: 8
+			path: app/Domain/Loyalty/LoyaltyProgramService.php
+
+		-
+			message: '#^Cannot call method canTransitionTo\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 2
+			path: app/Domain/Loyalty/LoyaltyProgramService.php
+
+		-
+			message: '#^Cannot call method isPast\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Domain/Loyalty/LoyaltyProgramService.php
+
+		-
+			message: '#^Cannot call method label\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Domain/Loyalty/LoyaltyProgramService.php
+
+		-
+			message: '#^Cannot call method toIso8601String\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 5
+			path: app/Domain/Loyalty/LoyaltyProgramService.php
+
+		-
+			message: '#^Method App\\Domain\\Loyalty\\LoyaltyProgramService\:\:authorizeManage\(\) has Illuminate\\Validation\\ValidationException in PHPDoc @throws tag but it''s not thrown\.$#'
+			identifier: throws.unusedType
+			count: 1
+			path: app/Domain/Loyalty/LoyaltyProgramService.php
+
+		-
+			message: '#^Parameter \#2 \$rules of method App\\Domain\\Loyalty\\LoyaltyProgramSnapshot\:\:make\(\) expects iterable\<App\\Models\\LoyaltyStampRule\>, Illuminate\\Database\\Eloquent\\Collection\<int, Illuminate\\Database\\Eloquent\\Model\> given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Domain/Loyalty/LoyaltyProgramService.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>is_active" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Domain/Loyalty/LoyaltyProgramService.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>priority" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 2
+			path: app/Domain/Loyalty/LoyaltyProgramService.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>timezone" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Domain/Loyalty/LoyaltyProgramService.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>value" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 4
+			path: app/Domain/Loyalty/LoyaltyProgramService.php
+
+		-
+			message: '#^Cannot access property \$value on string\.$#'
+			identifier: property.nonObject
+			count: 6
+			path: app/Domain/Loyalty/LoyaltyProgramSnapshot.php
+
+		-
+			message: '#^Cannot call method toIso8601String\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 5
+			path: app/Domain/Loyalty/LoyaltyProgramSnapshot.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$business\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Domain/Loyalty/StampExpiryService.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$customer\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Domain/Loyalty/StampExpiryService.php
+
+		-
+			message: '#^Cannot call method isFuture\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Domain/Loyalty/StampExpiryService.php
+
+		-
+			message: '#^Parameter \#1 \$wallet of method App\\Domain\\Loyalty\\StampExpiryService\:\:notifyStampsExpired\(\) expects App\\Models\\LoyaltyWallet, Illuminate\\Database\\Eloquent\\Model given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Domain/Loyalty/StampExpiryService.php
+
+		-
+			message: '#^Parameter \#1 \$wallet of method App\\Domain\\Loyalty\\StampWalletService\:\:consumeLot\(\) expects App\\Models\\LoyaltyWallet, Illuminate\\Database\\Eloquent\\Model given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Domain/Loyalty/StampExpiryService.php
+
+		-
+			message: '#^Parameter \#1 \$wallet of method App\\Domain\\Loyalty\\StampWalletService\:\:post\(\) expects App\\Models\\LoyaltyWallet, Illuminate\\Database\\Eloquent\\Model given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Domain/Loyalty/StampExpiryService.php
+
+		-
+			message: '#^Parameter \#5 \$business of method App\\Domain\\Notifications\\NotificationService\:\:dispatch\(\) expects App\\Models\\Business\|null, Illuminate\\Database\\Eloquent\\Model\|null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Domain/Loyalty/StampExpiryService.php
+
+		-
+			message: '#^Call to function is_array\(\) with \*NEVER\* will always evaluate to true\.$#'
+			identifier: function.alreadyNarrowedType
+			count: 1
+			path: app/Domain/Loyalty/StampRuleEvaluator.php
+
+		-
+			message: '#^Cannot access property \$value on string\.$#'
+			identifier: property.nonObject
+			count: 1
+			path: app/Domain/Loyalty/StampRuleEvaluator.php
+
+		-
+			message: '#^Cannot call method apply\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Domain/Loyalty/StampRuleEvaluator.php
+
+		-
+			message: '#^Comparison operation "\<\=" between \*NEVER\* and 0 results in an error\.$#'
+			identifier: smallerOrEqual.invalid
+			count: 1
+			path: app/Domain/Loyalty/StampRuleEvaluator.php
+
+		-
+			message: '#^Comparison operation "\>" between \*NEVER\* and int\<0, max\> results in an error\.$#'
+			identifier: greater.invalid
+			count: 1
+			path: app/Domain/Loyalty/StampRuleEvaluator.php
+
+		-
+			message: '#^Match expression does not handle remaining value\: string$#'
+			identifier: match.unhandled
+			count: 1
+			path: app/Domain/Loyalty/StampRuleEvaluator.php
+
+		-
+			message: '#^Offset ''basis'' on \*NEVER\* on left side of \?\? always exists and is not nullable\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: app/Domain/Loyalty/StampRuleEvaluator.php
+
+		-
+			message: '#^Offset ''code'' on \*NEVER\* on left side of \?\? always exists and is not nullable\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: app/Domain/Loyalty/StampRuleEvaluator.php
+
+		-
+			message: '#^Offset ''name'' on \*NEVER\* on left side of \?\? always exists and is not nullable\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: app/Domain/Loyalty/StampRuleEvaluator.php
+
+		-
+			message: '#^Offset ''stamps'' on \*NEVER\* on left side of \?\? always exists and is not nullable\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: app/Domain/Loyalty/StampRuleEvaluator.php
+
+		-
+			message: '#^Parameter \#1 \$mode of method App\\Domain\\Loyalty\\StampRuleEvaluator\:\:applyStacking\(\) expects App\\Domain\\Loyalty\\Enums\\StackingMode, string given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Domain/Loyalty/StampRuleEvaluator.php
+
+		-
+			message: '#^Method App\\Domain\\Loyalty\\StampWalletService\:\:balancesForMembership\(\) should return array\<string, int\> but returns array\<int, int\>\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Domain/Loyalty/StampWalletService.php
+
+		-
+			message: '#^Parameter \#3 \$business of method App\\Domain\\Audit\\ActivityLogger\:\:log\(\) expects App\\Models\\Business\|null, Illuminate\\Database\\Eloquent\\Model\|null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Domain/Loyalty/WalletReconciliationService.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$business_id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Domain/Membership/MembershipService.php
+
+		-
+			message: '#^Cannot access property \$value on string\.$#'
+			identifier: property.nonObject
+			count: 2
+			path: app/Domain/Membership/MembershipService.php
+
+		-
+			message: '#^Cannot call method canTransitionTo\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Domain/Membership/MembershipService.php
+
+		-
+			message: '#^Cannot call method label\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Domain/Membership/MembershipService.php
+
+		-
+			message: '#^Method App\\Domain\\Membership\\MembershipService\:\:findByIdentityCode\(\) should return App\\Models\\Membership\|null but returns Illuminate\\Database\\Eloquent\\Model\|null\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Domain/Membership/MembershipService.php
+
+		-
+			message: '#^Method App\\Domain\\Membership\\MembershipService\:\:issueCard\(\) should return App\\Models\\MembershipCard but returns Illuminate\\Database\\Eloquent\\Model\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Domain/Membership/MembershipService.php
+
+		-
+			message: '#^Parameter \#1 \$recipient of method App\\Domain\\Notifications\\NotificationService\:\:dispatch\(\) expects App\\Models\\User, Illuminate\\Database\\Eloquent\\Model given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Domain/Membership/MembershipService.php
+
+		-
+			message: '#^Parameter \#2 \$business of method App\\Domain\\Membership\\MembershipService\:\:notifyStatusChanged\(\) expects App\\Models\\Business, Illuminate\\Database\\Eloquent\\Model\|null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Domain/Membership/MembershipService.php
+
+		-
+			message: '#^Parameter \#3 \$business of method App\\Domain\\Audit\\ActivityLogger\:\:log\(\) expects App\\Models\\Business\|null, Illuminate\\Database\\Eloquent\\Model\|null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Domain/Membership/MembershipService.php
+
+		-
+			message: '#^Cannot call method diffInMinutes\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Domain/Platform/PlatformOperationsService.php
+
+		-
+			message: '#^Method App\\Domain\\Platform\\PlatformOperationsService\:\:heartbeat\(\) should return array\{name\: string, last_seen_at\: Illuminate\\Support\\Carbon\|null, age_minutes\: int\|null, status\: string, label\: string\} but returns array\{name\: string, last_seen_at\: string, age_minutes\: int, status\: ''healthy''\|''stale'', label\: ''Berjalan''\|''Tidak aktif''\}\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Domain/Platform/PlatformOperationsService.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>name" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Domain/Platform/PlatformOperationsService.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$billing_interval\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Domain/Platform/SubscriptionService.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$code\.$#'
+			identifier: property.notFound
+			count: 4
+			path: app/Domain/Platform/SubscriptionService.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$name\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Domain/Platform/SubscriptionService.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Model\:\:businessUsers\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Domain/Platform/SubscriptionService.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Model\:\:hasFeature\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Domain/Platform/SubscriptionService.php
+
+		-
+			message: '#^Cannot access property \$value on string\.$#'
+			identifier: property.nonObject
+			count: 2
+			path: app/Domain/Platform/SubscriptionService.php
+
+		-
+			message: '#^Cannot call method canTransitionTo\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 2
+			path: app/Domain/Platform/SubscriptionService.php
+
+		-
+			message: '#^Cannot call method isPast\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Domain/Platform/SubscriptionService.php
+
+		-
+			message: '#^Cannot call method label\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Domain/Platform/SubscriptionService.php
+
+		-
+			message: '#^Cannot call method toDateString\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 3
+			path: app/Domain/Platform/SubscriptionService.php
+
+		-
+			message: '#^Method App\\Domain\\Platform\\SubscriptionService\:\:planFor\(\) should return App\\Models\\SubscriptionPlan but returns Illuminate\\Database\\Eloquent\\Model\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Domain/Platform/SubscriptionService.php
+
+		-
+			message: '#^Parameter \#1 \$from of method App\\Domain\\Platform\\SubscriptionService\:\:eventTypeFor\(\) expects App\\Domain\\Platform\\Enums\\SubscriptionStatus, string given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Domain/Platform/SubscriptionService.php
+
+		-
+			message: '#^Parameter \#1 \$interval of method App\\Domain\\Platform\\SubscriptionService\:\:periodEnd\(\) expects App\\Domain\\Platform\\Enums\\BillingInterval, string given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Domain/Platform/SubscriptionService.php
+
+		-
+			message: '#^Parameter \#2 \$from of method App\\Domain\\Platform\\SubscriptionService\:\:lifecycleAttributes\(\) expects App\\Domain\\Platform\\Enums\\SubscriptionStatus, string given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Domain/Platform/SubscriptionService.php
+
+		-
+			message: '#^Parameter \#3 \$business of method App\\Domain\\Audit\\ActivityLogger\:\:log\(\) expects App\\Models\\Business\|null, Illuminate\\Database\\Eloquent\\Model\|null given\.$#'
+			identifier: argument.type
+			count: 6
+			path: app/Domain/Platform/SubscriptionService.php
+
+		-
+			message: '#^Parameter \#5 \$business of method App\\Domain\\Notifications\\NotificationService\:\:dispatch\(\) expects App\\Models\\Business\|null, Illuminate\\Database\\Eloquent\\Model given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Domain/Platform/SubscriptionService.php
+
+		-
+			message: '#^Parameter \$from of method App\\Domain\\Platform\\SubscriptionService\:\:recordEvent\(\) expects App\\Domain\\Platform\\Enums\\SubscriptionStatus\|null, string given\.$#'
+			identifier: argument.type
+			count: 5
+			path: app/Domain/Platform/SubscriptionService.php
+
+		-
+			message: '#^Parameter \$to of method App\\Domain\\Platform\\SubscriptionService\:\:recordEvent\(\) expects App\\Domain\\Platform\\Enums\\SubscriptionStatus\|null, string given\.$#'
+			identifier: argument.type
+			count: 3
+			path: app/Domain/Platform/SubscriptionService.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>billing_interval" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Domain/Platform/SubscriptionService.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>name" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Domain/Platform/SubscriptionService.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Model\:\:limitFor\(\)\.$#'
+			identifier: method.notFound
+			count: 3
+			path: app/Domain/Platform/SubscriptionUsageService.php
+
+		-
+			message: '#^Parameter \#2 \$plan of class App\\Domain\\Platform\\SubscriptionUsage constructor expects App\\Models\\SubscriptionPlan, Illuminate\\Database\\Eloquent\\Model given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Domain/Platform/SubscriptionUsageService.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>used_value" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Domain/Platform/SubscriptionUsageService.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$email\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Domain/Reporting/ReportExportService.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$member_number\.$#'
+			identifier: property.notFound
+			count: 3
+			path: app/Domain/Reporting/ReportExportService.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$name\.$#'
+			identifier: property.notFound
+			count: 5
+			path: app/Domain/Reporting/ReportExportService.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$phone\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Domain/Reporting/ReportExportService.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Model\:\:isActive\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Domain/Reporting/ReportExportService.php
+
+		-
+			message: '#^Cannot access property \$value on string\.$#'
+			identifier: property.nonObject
+			count: 7
+			path: app/Domain/Reporting/ReportExportService.php
+
+		-
+			message: '#^Cannot call method copy\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 6
+			path: app/Domain/Reporting/ReportExportService.php
+
+		-
+			message: '#^Parameter \#2 \$actor of method App\\Domain\\Audit\\ActivityLogger\:\:log\(\) expects App\\Models\\User\|null, Illuminate\\Database\\Eloquent\\Model\|null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Domain/Reporting/ReportExportService.php
+
+		-
+			message: '#^Parameter \#2 \$business of method App\\Domain\\Reporting\\ReportExportService\:\:writeMembers\(\) expects App\\Models\\Business, Illuminate\\Database\\Eloquent\\Model given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Domain/Reporting/ReportExportService.php
+
+		-
+			message: '#^Parameter \#2 \$business of method App\\Domain\\Reporting\\ReportExportService\:\:writeRedemptions\(\) expects App\\Models\\Business, Illuminate\\Database\\Eloquent\\Model given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Domain/Reporting/ReportExportService.php
+
+		-
+			message: '#^Parameter \#2 \$business of method App\\Domain\\Reporting\\ReportExportService\:\:writeStampLedgers\(\) expects App\\Models\\Business, Illuminate\\Database\\Eloquent\\Model given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Domain/Reporting/ReportExportService.php
+
+		-
+			message: '#^Parameter \#2 \$business of method App\\Domain\\Reporting\\ReportExportService\:\:writeTransactions\(\) expects App\\Models\\Business, Illuminate\\Database\\Eloquent\\Model given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Domain/Reporting/ReportExportService.php
+
+		-
+			message: '#^Parameter \#3 \$business of method App\\Domain\\Audit\\ActivityLogger\:\:log\(\) expects App\\Models\\Business\|null, Illuminate\\Database\\Eloquent\\Model given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Domain/Reporting/ReportExportService.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>member_number" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 3
+			path: app/Domain/Reporting/ReportExportService.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>name" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 5
+			path: app/Domain/Reporting/ReportExportService.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>value" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Domain/Reporting/ReportExportService.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$name\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Domain/Reporting/ReportingService.php
+
+		-
+			message: '#^Cannot call method label\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Domain/Reporting/ReportingService.php
+
+		-
+			message: '#^Method App\\Domain\\Reporting\\ReportingService\:\:rewardAndStockReport\(\) should return Illuminate\\Support\\Collection\<int, array\{reward_id\: int, reward_name\: string, program_name\: string, status\: string, stamp_cost\: int, stock_quantity\: int\|null, redeemed_quantity\: int, remaining_stock\: int\|null, \.\.\.\}\> but returns Illuminate\\Support\\Collection\<int, array\{reward_id\: int, reward_name\: string, program_name\: mixed, status\: mixed, stamp_cost\: int, stock_quantity\: int\|null, redeemed_quantity\: int, remaining_stock\: int\|null, \.\.\.\}\>\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Domain/Reporting/ReportingService.php
+
+		-
+			message: '#^Parameter \#1 \$callback of method Illuminate\\Database\\Eloquent\\Collection\<int,App\\Models\\LoyaltyReward\>\:\:map\(\) contains unresolvable type\.$#'
+			identifier: argument.unresolvableType
+			count: 1
+			path: app/Domain/Reporting/ReportingService.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>name" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Domain/Reporting/ReportingService.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$accumulation_mode\.$#'
+			identifier: property.notFound
+			count: 4
+			path: app/Domain/Rewards/RedemptionService.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$business_id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Domain/Rewards/RedemptionService.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$customer\.$#'
+			identifier: property.notFound
+			count: 3
+			path: app/Domain/Rewards/RedemptionService.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$customer_id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Domain/Rewards/RedemptionService.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$name\.$#'
+			identifier: property.notFound
+			count: 3
+			path: app/Domain/Rewards/RedemptionService.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Model\:\:isActive\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Domain/Rewards/RedemptionService.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Model\:\:isWithinPeriod\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Domain/Rewards/RedemptionService.php
+
+		-
+			message: '#^Cannot access property \$value on string\.$#'
+			identifier: property.nonObject
+			count: 1
+			path: app/Domain/Rewards/RedemptionService.php
+
+		-
+			message: '#^Cannot call method isFuture\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Domain/Rewards/RedemptionService.php
+
+		-
+			message: '#^Parameter \#2 \$customer of method App\\Domain\\Rewards\\RedemptionService\:\:notifyRedemption\(\) expects App\\Models\\User, Illuminate\\Database\\Eloquent\\Model given\.$#'
+			identifier: argument.type
+			count: 2
+			path: app/Domain/Rewards/RedemptionService.php
+
+		-
+			message: '#^Parameter \#3 \$business of method App\\Domain\\Audit\\ActivityLogger\:\:log\(\) expects App\\Models\\Business\|null, Illuminate\\Database\\Eloquent\\Model\|null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Domain/Rewards/RedemptionService.php
+
+		-
+			message: '#^Parameter \#3 \$business of method App\\Domain\\Rewards\\RedemptionService\:\:notifyRedemption\(\) expects App\\Models\\Business, Illuminate\\Database\\Eloquent\\Model\|null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Domain/Rewards/RedemptionService.php
+
+		-
+			message: '#^Parameter \#3 \$program of method App\\Domain\\Loyalty\\StampWalletService\:\:walletFor\(\) expects App\\Models\\LoyaltyProgram, Illuminate\\Database\\Eloquent\\Model given\.$#'
+			identifier: argument.type
+			count: 2
+			path: app/Domain/Rewards/RedemptionService.php
+
+		-
+			message: '#^Parameter \#4 \$program of method App\\Domain\\Rewards\\RedemptionService\:\:charge\(\) expects App\\Models\\LoyaltyProgram, Illuminate\\Database\\Eloquent\\Model given\.$#'
+			identifier: argument.type
+			count: 2
+			path: app/Domain/Rewards/RedemptionService.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>accumulation_mode" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Domain/Rewards/RedemptionService.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>name" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 3
+			path: app/Domain/Rewards/RedemptionService.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>value" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Domain/Rewards/RedemptionService.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$status\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Domain/Rewards/RewardService.php
+
+		-
+			message: '#^Cannot access property \$value on string\.$#'
+			identifier: property.nonObject
+			count: 2
+			path: app/Domain/Rewards/RewardService.php
+
+		-
+			message: '#^Cannot call method canTransitionTo\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 2
+			path: app/Domain/Rewards/RewardService.php
+
+		-
+			message: '#^Cannot call method isPast\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Domain/Rewards/RewardService.php
+
+		-
+			message: '#^Cannot call method label\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Domain/Rewards/RewardService.php
+
+		-
+			message: '#^Cannot call method toIso8601String\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 2
+			path: app/Domain/Rewards/RewardService.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>redeemed_quantity" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Domain/Rewards/RewardService.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>sort_order" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Domain/Rewards/RewardService.php
+
+		-
+			message: '#^Parameter \#2 \$membership of class App\\Domain\\Tenant\\BusinessContext constructor expects App\\Models\\BusinessUser, Illuminate\\Database\\Eloquent\\Model given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Domain/Tenant/BusinessContextResolver.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Model\:\:isActive\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Domain/Tenant/BusinessInvitationService.php
+
+		-
+			message: '#^Cannot access property \$value on string\.$#'
+			identifier: property.nonObject
+			count: 4
+			path: app/Domain/Tenant/BusinessInvitationService.php
+
+		-
+			message: '#^Cannot call method toIso8601String\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 2
+			path: app/Domain/Tenant/BusinessInvitationService.php
+
+		-
+			message: '#^Parameter \#3 \$business of method App\\Domain\\Audit\\ActivityLogger\:\:log\(\) expects App\\Models\\Business\|null, Illuminate\\Database\\Eloquent\\Model given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Domain/Tenant/BusinessInvitationService.php
+
+		-
+			message: '#^Parameter \#3 \$business of method App\\Domain\\Audit\\ActivityLogger\:\:log\(\) expects App\\Models\\Business\|null, Illuminate\\Database\\Eloquent\\Model\|null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Domain/Tenant/BusinessInvitationService.php
+
+		-
+			message: '#^Cannot access property \$value on string\.$#'
+			identifier: property.nonObject
+			count: 1
+			path: app/Domain/Tenant/BusinessService.php
+
+		-
+			message: '#^Cannot call method label\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Domain/Tenant/BusinessService.php
+
+		-
+			message: '#^Cannot access property \$value on string\.$#'
+			identifier: property.nonObject
+			count: 3
+			path: app/Domain/Tenant/BusinessUserService.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$customer\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Domain/Transactions/TransactionService.php
+
+		-
+			message: '#^Match expression does not handle remaining value\: string$#'
+			identifier: match.unhandled
+			count: 1
+			path: app/Domain/Transactions/TransactionService.php
+
+		-
+			message: '#^Parameter \#1 \$callback of method Illuminate\\Database\\Eloquent\\Collection\<int,Illuminate\\Database\\Eloquent\\Model\>\:\:map\(\) expects callable\(Illuminate\\Database\\Eloquent\\Model, int\)\: App\\Domain\\Loyalty\\Stamps\\StampItem, Closure\(App\\Models\\TransactionItem\)\: App\\Domain\\Loyalty\\Stamps\\StampItem given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Domain/Transactions/TransactionService.php
+
+		-
+			message: '#^Parameter \#1 \$date of static method Carbon\\Carbon\:\:instance\(\) expects DateTimeInterface, string given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Domain/Transactions/TransactionService.php
+
+		-
+			message: '#^Parameter \#1 \$date of static method Carbon\\CarbonImmutable\:\:instance\(\) expects DateTimeInterface, string given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Domain/Transactions/TransactionService.php
+
+		-
+			message: '#^Parameter \#2 \$membership of method App\\Domain\\Loyalty\\StampWalletService\:\:walletFor\(\) expects App\\Models\\Membership, Illuminate\\Database\\Eloquent\\Model\|null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Domain/Transactions/TransactionService.php
+
+		-
+			message: '#^Parameter \#2 \$occurredAt of method App\\Domain\\Transactions\\TransactionService\:\:expiresAt\(\) expects Carbon\\CarbonInterface, string given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Domain/Transactions/TransactionService.php
+
+		-
+			message: '#^Parameter \#3 \$business of method App\\Domain\\Audit\\ActivityLogger\:\:log\(\) expects App\\Models\\Business\|null, Illuminate\\Database\\Eloquent\\Model\|null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Domain/Transactions/TransactionService.php
+
+		-
+			message: '#^Parameter \#5 \$business of method App\\Domain\\Notifications\\NotificationService\:\:dispatch\(\) expects App\\Models\\Business\|null, Illuminate\\Database\\Eloquent\\Model\|null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Domain/Transactions/TransactionService.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>snapshot" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Domain/Transactions/TransactionService.php
+
+		-
+			message: '#^Cannot call method label\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Http/Middleware/EnsureBusinessSubscription.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$name\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Middleware/EnsurePlanFeature.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Model\:\:hasFeature\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Http/Middleware/EnsurePlanFeature.php
+
+		-
+			message: '#^Cannot call method label\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Http/Middleware/EnsurePlanFeature.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>name" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Http/Middleware/EnsurePlanFeature.php
+
+		-
+			message: '#^Parameter \#2 \$membership of class App\\Domain\\Tenant\\BusinessContext constructor expects App\\Models\\BusinessUser, Illuminate\\Database\\Eloquent\\Model given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Http/Middleware/ResolveOnboardingContext.php
+
+		-
+			message: '#^Cannot call method isFuture\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Models/BusinessInvitation.php
+
+		-
+			message: '#^Cannot call method isPast\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Models/BusinessInvitation.php
+
+		-
+			message: '#^Cannot call method allowsAccess\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Models/BusinessSubscription.php
+
+		-
+			message: '#^Cannot call method isBetween\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Models/BusinessSubscription.php
+
+		-
+			message: '#^Cannot call method hasPermission\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Models/BusinessUser.php
+
+		-
+			message: '#^Method App\\Models\\LoyaltyProgram\:\:rulesInEvaluationOrder\(\) should return Illuminate\\Support\\Collection\<int, App\\Models\\LoyaltyStampRule\> but returns Illuminate\\Database\\Eloquent\\Collection\<int, Illuminate\\Database\\Eloquent\\Model\>\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Models/LoyaltyProgram.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$accumulation_mode\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Models/LoyaltyReward.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Builder\:\:active\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Models/LoyaltyReward.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>accumulation_mode" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Models/LoyaltyReward.php
+
+		-
+			message: '#^Cannot call method isPast\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Models/Membership.php
+
+		-
+			message: '#^Cannot call method lte\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Models/RedemptionToken.php
+
+		-
+			message: '#^Cannot call method isFuture\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Models/ReportExport.php
+
+		-
+			message: '#^Cannot call method canBeCancelled\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Models/RewardRedemption.php
+
+		-
+			message: '#^Cannot call method canBeFulfilled\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Models/RewardRedemption.php
+
+		-
+			message: '#^Cannot call method lte\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Models/Transaction.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Relations\\HasMany\:\:unread\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Models/User.php
+
+		-
+			message: '#^Method App\\Models\\User\:\:membershipAt\(\) should return App\\Models\\Membership\|null but returns Illuminate\\Database\\Eloquent\\Model\|null\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Models/User.php
+
+		-
+			message: '#^Method App\\Models\\User\:\:membershipFor\(\) should return App\\Models\\BusinessUser\|null but returns Illuminate\\Database\\Eloquent\\Model\|null\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Models/User.php
+
+		-
+			message: '#^Parameter \#1 \$value of static method App\\Domain\\Notifications\\NotificationPreferences\:\:fromArray\(\) expects array\<string, mixed\>\|null, string\|null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Models/User.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$name\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Notifications/BusinessInvitationNotification.php
+
+		-
+			message: '#^Cannot call method label\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Notifications/BusinessInvitationNotification.php
+
+		-
+			message: '#^Cannot call method timezone\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Notifications/BusinessInvitationNotification.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>name" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 2
+			path: app/Notifications/BusinessInvitationNotification.php
+
+		-
+			message: '#^Parameter \#1 \$business of method App\\Models\\User\:\:hasBusinessPermission\(\) expects App\\Models\\Business\|int, Illuminate\\Database\\Eloquent\\Model given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Policies/BusinessSubscriptionPolicy.php
+
+		-
+			message: '#^Parameter \#1 \$business of method App\\Models\\User\:\:hasBusinessPermission\(\) expects App\\Models\\Business\|int, Illuminate\\Database\\Eloquent\\Model\|null given\.$#'
+			identifier: argument.type
+			count: 2
+			path: app/Policies/ReportExportPolicy.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$customer_id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Policies/RewardRedemptionPolicy.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$customer_id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Policies/TransactionPolicy.php

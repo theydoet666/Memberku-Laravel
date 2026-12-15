@@ -61,6 +61,7 @@ Satu usaha memiliki tepat satu `owner` pada alur onboarding. Role `owner` tidak 
 | `setting.view` | ✅ | ✅ | ✅ |
 | `setting.manage` | ✅ | — | — |
 | `audit.view` | ✅ | ✅ | — |
+| `billing.view` | ✅ | ✅ | — |
 
 Sumber kode: `app/Domain/Tenant/Enums/BusinessRole.php` dan `app/Domain/Tenant/Enums/Permission.php`.
 
@@ -85,7 +86,9 @@ Undangan staff memakai token acak yang disimpan sebagai hash SHA-256, berlaku 7 
 | Tenant context | `ResolveBusinessContext` + `BusinessContextResolver` | Validasi `business_users` aktif pada usaha `active`; simpan usaha di session sebagai hint saja |
 | Onboarding context | `ResolveOnboardingContext` | Hanya owner aktif pada usaha `pending`/`active`; `suspended`/`archived` ditolak |
 | Platform context | `EnsureSuperAdmin` | Hanya `platform_role = super_admin`, tercatat di audit |
-| Policy | `BusinessPolicy`, `BusinessUserPolicy`, `LoyaltyProgramPolicy`, `MembershipPolicy`, `TransactionPolicy`, `LoyaltyRewardPolicy`, `RewardRedemptionPolicy` | Authorization per resource |
+| Subscription status | `EnsureBusinessSubscription` | Blokir route operasional saat langganan `suspended`/`cancelled`/`expired`; billing tetap terbuka |
+| Plan entitlement | `EnsurePlanFeature` | Blokir route fitur yang tidak ada pada paket tenant |
+| Policy | `BusinessPolicy`, `BusinessUserPolicy`, `LoyaltyProgramPolicy`, `MembershipPolicy`, `TransactionPolicy`, `LoyaltyRewardPolicy`, `RewardRedemptionPolicy`, `BusinessSubscriptionPolicy` | Authorization per resource |
 | Query scoping | `BusinessContext::owns()` + route binding | Resource tenant lain → 403/404, bukan data |
 | Service | `BusinessService`, `BusinessUserService`, `BusinessInvitationService` | Pemeriksaan status usaha + policy sebelum perubahan profil, role, undangan, dan status |
 | Database | unique `(business_id, user_id)`, unique `businesses.slug`, unique `business_invitations.token_hash` | Cegah duplikasi membership, slug global, dan token ganda |

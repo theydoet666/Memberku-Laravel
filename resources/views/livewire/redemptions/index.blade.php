@@ -2,6 +2,7 @@
 
 use App\Domain\Rewards\Enums\RedemptionStatus;
 use App\Domain\Rewards\RedemptionService;
+use App\Domain\Security\RateLimitGuard;
 use App\Domain\Tenant\BusinessContext;
 use App\Domain\Tenant\Enums\Permission;
 use App\Models\Business;
@@ -57,6 +58,15 @@ new #[Layout('components.layouts.app')] class extends Component {
 
     public function confirm(RedemptionService $redemptions): void
     {
+        app(RateLimitGuard::class)->attempt(
+            'qr-confirm',
+            (string) Auth::id().':'.$this->business->getKey(),
+            10,
+            60,
+            'token',
+            'Terlalu banyak percobaan konfirmasi token.',
+        );
+
         $this->validate([
             'token' => ['required', 'string', 'max:200'],
         ]);

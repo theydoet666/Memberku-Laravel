@@ -3,11 +3,13 @@
 namespace App\Domain\Tenant;
 
 use App\Domain\Audit\ActivityLogger;
+use App\Domain\Platform\SubscriptionUsageService;
 use App\Domain\Tenant\Enums\BusinessRole;
 use App\Domain\Tenant\Enums\BusinessUserStatus;
 use App\Models\Business;
 use App\Models\BusinessUser;
 use App\Models\User;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
@@ -17,6 +19,7 @@ class BusinessUserService
     public function __construct(
         private ActivityLogger $logger,
         private BusinessInvitationService $invitations,
+        private SubscriptionUsageService $subscriptionUsage,
     ) {}
 
     /**
@@ -121,16 +124,20 @@ class BusinessUserService
             return $membership;
         }
 
-        $membership->forceFill([
-            'status' => BusinessUserStatus::Active->value,
-            'joined_at' => $membership->joined_at ?? now(),
-        ])->save();
+        return DB::transaction(function () use ($business, $membership, $actor): BusinessUser {
+            $this->subscriptionUsage->assertCanAddStaff($business);
 
-        $this->logger->log('business_user.reactivated', $actor, $business, $membership, [
-            'role' => $membership->role->value,
-        ]);
+            $membership->forceFill([
+                'status' => BusinessUserStatus::Active->value,
+                'joined_at' => $membership->joined_at ?? now(),
+            ])->save();
 
-        return $membership;
+            $this->logger->log('business_user.reactivated', $actor, $business, $membership, [
+                'role' => $membership->role->value,
+            ]);
+
+            return $membership;
+        });
     }
 
     private function ensureBusinessIsActive(Business $business): void

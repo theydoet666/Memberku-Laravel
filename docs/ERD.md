@@ -38,6 +38,11 @@ erDiagram
     BUSINESSES ||--o{ NOTIFICATIONS : context
     USERS ||--o{ ACTIVITY_LOGS : performs
     BUSINESSES ||--o{ ACTIVITY_LOGS : scopes
+    SUBSCRIPTION_PLANS ||--o{ BUSINESS_SUBSCRIPTIONS : offered
+    BUSINESSES ||--|| BUSINESS_SUBSCRIPTIONS : subscribes
+    BUSINESS_SUBSCRIPTIONS ||--o{ SUBSCRIPTION_EVENTS : timeline
+    BUSINESSES ||--o{ SUBSCRIPTION_EVENTS : owns
+    BUSINESSES ||--o{ SUBSCRIPTION_USAGE_COUNTERS : meters
 ```
 
 ## Penjelasan relasi inti
@@ -60,3 +65,8 @@ erDiagram
 - `loyalty_rewards` adalah katalog hadiah.
 - `reward_redemptions` dan `redemption_tokens` mengelola penukaran staff/QR; `reward_redemptions` juga tertaut ke `loyalty_wallets` (yang dipotong) dan `stamp_ledgers` via `redemption_id` untuk reversal.
 - `notifications` diterima oleh `users` (penerima) dan dapat membawa konteks `businesses` (nullable) bila berasal dari usaha tertentu.
+- `subscription_plans` adalah katalog paket SaaS dengan harga, interval, kuota, dan daftar fitur.
+- `business_subscriptions` menghubungkan satu usaha dengan satu paket aktif beserta status, periode, masa tenggang, dan referensi billing opsional.
+- `subscription_events` menyimpan timeline append-only perubahan status/paket langganan.
+- `subscription_usage_counters` menyimpan pemakaian volume transaksi per periode; metrik staff/member/program dihitung langsung dari tabel sumber.
+- `platform_heartbeats` bukan relasi domain tenant; dipakai halaman operasional untuk memantau scheduler dan queue worker.

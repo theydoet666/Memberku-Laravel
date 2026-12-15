@@ -2,6 +2,7 @@
 
 use App\Domain\Audit\AuditQueryService;
 use App\Models\Business;
+use Illuminate\Support\Facades\Auth;
 use Livewire\Attributes\Computed;
 use Livewire\Attributes\Layout;
 use Livewire\Volt\Component;
@@ -14,6 +15,11 @@ new #[Layout('components.layouts.app')] class extends Component {
     public string $action = '';
     public string $dateFrom = '';
     public string $dateTo = '';
+
+    public function mount(): void
+    {
+        abort_unless(Auth::user()?->isSuperAdmin(), 403);
+    }
 
     public function updated(): void
     {

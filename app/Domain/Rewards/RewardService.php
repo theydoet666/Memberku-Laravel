@@ -262,7 +262,13 @@ class RewardService
         $validated = Validator::make($input, [
             'name' => ['required', 'string', 'max:180'],
             'description' => ['nullable', 'string', 'max:5000'],
-            'image_path' => ['nullable', 'string', 'max:500'],
+            'image_path' => [
+                'nullable',
+                'string',
+                'max:500',
+                'not_regex:/\.\./',
+                'not_regex:/^[\/\\\\]/',
+            ],
             'stamp_cost' => ['required', 'integer', 'min:1', 'max:1000000'],
             'stock_quantity' => ['nullable', 'integer', 'min:0', 'max:1000000'],
             'max_per_member' => ['nullable', 'integer', 'min:1', 'max:1000000'],

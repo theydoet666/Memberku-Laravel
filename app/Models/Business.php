@@ -9,6 +9,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Business extends Model
@@ -97,6 +98,21 @@ class Business extends Model
     public function rewardRedemptions(): HasMany
     {
         return $this->hasMany(RewardRedemption::class);
+    }
+
+    public function subscription(): HasOne
+    {
+        return $this->hasOne(BusinessSubscription::class);
+    }
+
+    public function subscriptionEvents(): HasMany
+    {
+        return $this->hasMany(SubscriptionEvent::class);
+    }
+
+    public function usageCounters(): HasMany
+    {
+        return $this->hasMany(SubscriptionUsageCounter::class);
     }
 
     public function users(): BelongsToMany

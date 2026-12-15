@@ -1,0 +1,14 @@
+includes:
+    - vendor/larastan/larastan/extension.neon
+    - phpstan-baseline.neon
+
+parameters:
+    paths:
+        - app
+
+    level: 5
+
+    # Eloquent casts are resolved by Larastan, but PHPDoc annotations on some
+    # models are intentionally looser. Avoid treating PHPDoc as absolute truth
+    # so comparisons against enum cases are not reported as always-false.
+    treatPhpDocTypesAsCertain: false

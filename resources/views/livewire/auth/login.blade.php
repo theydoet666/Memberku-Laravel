@@ -59,6 +59,20 @@ new #[Layout('components.layouts.auth')] class extends Component {
      */
     protected function ensureIsNotRateLimited(): void
     {
+        $ipKey = 'login-ip|'.request()->ip();
+
+        if (RateLimiter::tooManyAttempts($ipKey, 50)) {
+            event(new Lockout(request()));
+
+            $seconds = RateLimiter::availableIn($ipKey);
+
+            throw ValidationException::withMessages([
+                'email' => 'Terlalu banyak percobaan login dari jaringan ini. Coba lagi dalam '.$seconds.' detik.',
+            ]);
+        }
+
+        RateLimiter::hit($ipKey, 900);
+
         if (! RateLimiter::tooManyAttempts($this->throttleKey(), 5)) {
             return;
         }

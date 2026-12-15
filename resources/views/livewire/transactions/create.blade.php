@@ -1,6 +1,7 @@
 <?php
 
 use App\Domain\Membership\Enums\MembershipStatus;
+use App\Domain\Security\RateLimitGuard;
 use App\Domain\Tenant\BusinessContext;
 use App\Domain\Tenant\Enums\Permission;
 use App\Domain\Transactions\Enums\TransactionItemType;
@@ -108,6 +109,15 @@ new #[Layout('components.layouts.app')] class extends Component {
 
     private function persist(TransactionService $transactions, bool $complete): void
     {
+        app(RateLimitGuard::class)->attempt(
+            'transaction-create',
+            (string) Auth::id().':'.$this->business->getKey(),
+            60,
+            60,
+            'items',
+            'Terlalu banyak upaya transaksi.',
+        );
+
         $membership = $this->business->memberships()->whereKey($this->membershipId)->first();
 
         if ($membership === null) {

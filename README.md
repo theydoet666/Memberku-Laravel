@@ -2,7 +2,7 @@
 
 Platform **Membership & Loyalty Multi-Usaha** (SaaS multi-tenant) berbasis Laravel + MySQL, dengan UI Blade/Livewire + Tailwind.
 
-> Status: **Phase 08 — Customer Experience & Notifications selesai.** Dashboard membership lintas usaha, kartu digital, stamp progress + kedaluwarsa, katalog/penukaran reward, QR redemption, serta notifikasi in-app + email (preferensi per kategori) tersedia. PWA manifest + theme-color aktif. Laporan/import-export belum dimulai (Phase 09+).
+> Status: **Phase 10 — SaaS Subscription & Platform Operations selesai.** Paket langganan, kuota, entitlement fitur, siklus trial/past due/suspended, halaman billing tenant, pengelolaan langganan Super Admin, monitoring scheduler/queue, serta dokumentasi operasional tersedia. Billing provider nyata belum diaktifkan (menunggu keputusan penyedia pembayaran).
 
 ## Stack
 
@@ -37,6 +37,9 @@ Platform **Membership & Loyalty Multi-Usaha** (SaaS multi-tenant) berbasis Larav
 | [`docs/NOTIFICATIONS.md`](docs/NOTIFICATIONS.md) | Notifikasi in-app + email, preferensi, kategori, keamanan |
 | [`docs/CUSTOMER_UX_CHECKLIST.md`](docs/CUSTOMER_UX_CHECKLIST.md) | QA checklist manual responsive & aksesibilitas konsumen |
 | [`docs/ROLE_PERMISSION_MATRIX.md`](docs/ROLE_PERMISSION_MATRIX.md) | Matrix role tenant/platform, permission, dan enforcement |
+| [`docs/PLATFORM_OPERATIONS.md`](docs/PLATFORM_OPERATIONS.md) | Paket SaaS, status langganan, kuota, entitlement, monitoring platform |
+| [`docs/BACKUP_RESTORE.md`](docs/BACKUP_RESTORE.md) | Runbook backup, verifikasi, restore, dan retensi |
+| [`docs/STAGING_DEPLOYMENT.md`](docs/STAGING_DEPLOYMENT.md) | Langkah deploy staging, scheduler/queue, smoke test, rollback |
 | [`docs/PHASE_CHECKLIST.md`](docs/PHASE_CHECKLIST.md) | Checklist & status tiap phase |
 
 ## Prasyarat
@@ -117,6 +120,9 @@ Buka `http://localhost:8000`. Health check tersedia di `/up`.
 | GET | `/app/{business:slug}/rewards/{reward}` | Anggota dengan `reward.view`; detail + penukaran staff (butuh `reward.redeem`) |
 | GET | `/app/{business:slug}/redemptions` | Anggota dengan `reward.redeem`; daftar + konfirmasi token QR |
 | GET | `/app/{business:slug}/redemptions/{redemption}` | Anggota dengan `reward.redeem`; detail, fulfill, cancel |
+| GET | `/app/{business:slug}/reports` | Anggota dengan `report.view`; laporan + export (paket harus memuat `reports`) |
+| GET | `/app/{business:slug}/audit` | Anggota dengan `audit.view` (paket harus memuat `audit`) |
+| GET | `/app/{business:slug}/billing` | Anggota dengan `billing.view`; paket, kuota, status, dan riwayat langganan |
 | GET | `/join/{business:slug}` | Akun terverifikasi; join membership / lihat existing |
 | GET | `/my/memberships/{membership}` | Pemilik membership; kartu member digital |
 | GET | `/my/memberships/{membership}/history` | Pemilik membership; riwayat transaksi + stamp |
@@ -127,6 +133,11 @@ Buka `http://localhost:8000`. Health check tersedia di `/up`.
 | GET | `/platform` | `super_admin` + audit `platform.admin.access` |
 | GET | `/platform/businesses` | `super_admin`; kelola status usaha |
 | GET | `/platform/categories` | `super_admin`; kelola kategori usaha |
+| GET | `/platform/plans` | `super_admin`; kelola paket, kuota, dan fitur |
+| GET | `/platform/subscriptions` | `super_admin`; daftar/filter langganan tenant |
+| GET | `/platform/subscriptions/{subscription}` | `super_admin`; ubah paket/status, perpanjang, timeline |
+| GET | `/platform/usage` | `super_admin`; pemakaian kuota seluruh tenant |
+| GET | `/platform/operations` | `super_admin`; heartbeat scheduler/queue, job gagal, retensi |
 
 Promosikan akun lokal menjadi super admin:
 
@@ -153,6 +164,15 @@ Penukaran reward pending yang token QR-nya kedaluwarsa dijalankan otomatis tiap 
 ```powershell
 php artisan memberku:expire-redemptions
 ```
+
+Siklus langganan (trial berakhir, past due, penangguhan) dijalankan harian pukul 00:30 (`memberku:process-subscriptions`). Heartbeat scheduler berjalan tiap menit:
+
+```powershell
+php artisan memberku:process-subscriptions
+php artisan memberku:heartbeat
+```
+
+Queue worker juga mengirim heartbeat melalui job `RecordQueueHeartbeat` tiap menit. Detail alur ada di [`docs/PLATFORM_OPERATIONS.md`](docs/PLATFORM_OPERATIONS.md).
 
 Rate limit auth: login 5 percobaan/menit per email+IP, registrasi 5/menit per IP, reset password 5/menit per IP, kirim ulang verifikasi 3/menit per akun.
 
@@ -192,6 +212,9 @@ docs/                 # dokumentasi produk & teknis
 - Phase 06 menambah tabel `transactions`, `transaction_items`, `loyalty_wallets`, `stamp_ledgers`, `stamp_lot_consumptions`, dan `idempotency_keys`, UI transaksi, wallet/member history, serta command expiry/reconciliation. Detail ada di [`docs/TRANSACTIONS.md`](docs/TRANSACTIONS.md).
 - Phase 07 menambah tabel `loyalty_rewards`, `reward_redemptions`, dan `redemption_tokens`, kolom `businesses.redemption_number_sequence` serta `stamp_ledgers.redemption_id`, UI reward/penukaran/katalog customer, dan command kedaluwarsa penukaran. Detail ada di [`docs/REWARDS.md`](docs/REWARDS.md).
 - Phase 08 menambah tabel `notifications` dan kolom `users.notification_preferences`, notifikasi in-app + email untuk event bisnis, preferensi per kategori, stamp progress/kedaluwarsa, dan PWA manifest. Detail ada di [`docs/NOTIFICATIONS.md`](docs/NOTIFICATIONS.md).
+- Phase 09 menambah tabel `report_exports`, dashboard metrik, laporan/export CSV, import member, dan audit viewer. Detail ada di [`docs/REPORTING.md`](docs/REPORTING.md).
+- Phase 10 menambah tabel `subscription_plans`, `business_subscriptions`, `subscription_events`, `subscription_usage_counters`, dan `platform_heartbeats`, middleware `subscription.active`/`plan.feature`, halaman billing tenant, serta halaman platform paket/langganan/pemakaian/operasional. Detail ada di [`docs/PLATFORM_OPERATIONS.md`](docs/PLATFORM_OPERATIONS.md).
+- Billing masih manual dan provider-agnostic. Tidak ada API key atau webhook pembayaran di repo.
 - Slug usaha unik global (termasuk soft-delete). Status usaha hanya dapat diubah super admin dan selalu diaudit.
 - Undangan staff memakai token hash SHA-256, sekali pakai, berlaku 7 hari. Role `owner` tidak dapat diundang atau dinonaktifkan.
 - Jangan commit `.env` atau kredensial. Gunakan `.env.example`.

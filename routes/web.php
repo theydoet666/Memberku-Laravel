@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\Platform\PlatformDashboardController;
+use App\Http\Controllers\Platform\PlatformOperationsController;
 use App\Http\Controllers\Tenant\BusinessDashboardController;
 use App\Http\Controllers\Tenant\BusinessEntryController;
 use App\Http\Controllers\Tenant\ReportExportDownloadController;
@@ -12,6 +13,9 @@ use Livewire\Volt\Volt;
 Route::get('/', function () {
     return view('welcome');
 })->name('home');
+
+Route::view('privacy', 'legal.privacy')->name('legal.privacy');
+Route::view('terms', 'legal.terms')->name('legal.terms');
 
 Route::middleware(['auth'])->group(function () {
     Route::redirect('settings', 'settings/profile');
@@ -54,9 +58,12 @@ Route::middleware(['auth', 'verified'])->group(function () {
         ->name('notifications.index');
 });
 
-Route::middleware(['auth', 'verified', 'business.context'])->group(function () {
+Route::middleware(['auth', 'verified', 'business.context', 'subscription.active'])->group(function () {
     Route::get('app/{business}', BusinessDashboardController::class)
         ->name('business.dashboard');
+
+    Volt::route('app/{business}/billing', 'billing.index')
+        ->name('business.billing');
 
     Volt::route('app/{business}/settings', 'business.settings')
         ->name('business.settings');
@@ -74,6 +81,7 @@ Route::middleware(['auth', 'verified', 'business.context'])->group(function () {
         ->name('business.members.scan');
 
     Volt::route('app/{business}/members/import', 'membership.import')
+        ->middleware('plan.feature:import')
         ->name('business.members.import');
 
     Volt::route('app/{business}/members/{membership}', 'membership.show')
@@ -89,30 +97,39 @@ Route::middleware(['auth', 'verified', 'business.context'])->group(function () {
         ->name('business.transactions.show');
 
     Volt::route('app/{business}/loyalty', 'loyalty.index')
+        ->middleware('plan.feature:loyalty')
         ->name('business.loyalty.index');
 
     Volt::route('app/{business}/loyalty/{program}', 'loyalty.show')
+        ->middleware('plan.feature:loyalty')
         ->name('business.loyalty.show');
 
     Volt::route('app/{business}/rewards', 'rewards.index')
+        ->middleware('plan.feature:rewards')
         ->name('business.rewards.index');
 
     Volt::route('app/{business}/rewards/{reward}', 'rewards.show')
+        ->middleware('plan.feature:rewards')
         ->name('business.rewards.show');
 
     Volt::route('app/{business}/redemptions', 'redemptions.index')
+        ->middleware('plan.feature:rewards')
         ->name('business.redemptions.index');
 
     Volt::route('app/{business}/redemptions/{redemption}', 'redemptions.show')
+        ->middleware('plan.feature:rewards')
         ->name('business.redemptions.show');
 
     Volt::route('app/{business}/reports', 'reports.index')
+        ->middleware('plan.feature:reports')
         ->name('business.reports.index');
 
     Route::get('app/{business}/reports/exports/{reportExport}/download', ReportExportDownloadController::class)
+        ->middleware('plan.feature:export')
         ->name('business.reports.exports.download');
 
     Volt::route('app/{business}/audit', 'audit.index')
+        ->middleware('plan.feature:audit')
         ->name('business.audit.index');
 });
 
@@ -128,6 +145,21 @@ Route::middleware(['auth', 'verified', 'super.admin'])->group(function () {
 
     Volt::route('platform/audit', 'platform.audit')
         ->name('platform.audit');
+
+    Volt::route('platform/plans', 'platform.plans')
+        ->name('platform.plans');
+
+    Volt::route('platform/subscriptions', 'platform.subscriptions')
+        ->name('platform.subscriptions');
+
+    Volt::route('platform/subscriptions/{subscription}', 'platform.subscription')
+        ->name('platform.subscriptions.show');
+
+    Volt::route('platform/usage', 'platform.usage')
+        ->name('platform.usage');
+
+    Route::get('platform/operations', PlatformOperationsController::class)
+        ->name('platform.operations');
 });
 
 require __DIR__.'/auth.php';

@@ -61,8 +61,8 @@ composer show -a laravel/framework
 | 07 | Rewards & Redemption | **Selesai** |
 | 08 | Customer Experience & Notifications | **Selesai** |
 | 09 | Reports, Import/Export & Audit | **Selesai** |
-| 10 | SaaS Subscription & Platform Operations | Belum dimulai |
-| 11 | Security Hardening & Production Launch | Belum dimulai |
+| 10 | SaaS Subscription & Platform Operations | **Selesai** |
+| 11 | Security Hardening & Production Launch | **Selesai** |
 
 ---
 
@@ -440,3 +440,81 @@ npm run build                 # built in 1.82s
 - Export menggunakan CSV ber-BOM UTF-8 agar kompatibel dengan Excel tanpa menambah dependency berat (`phpspreadsheet`), diproses via queue job (`GenerateReportExportJob`) dengan `chunkById(500)`.
 - Import member CSV bersifat idempoten dan hanya mendaftarkan akun user yang sudah terdaftar (mencegah pembuatan akun global tanpa verifikasi).
 - SaaS subscription & platform billing tetap Phase 10.
+
+---
+
+## Phase 10 — SaaS Subscription & Platform Operations
+
+**Status:** Selesai
+**Tanggal:** 15 Desember 2026
+
+| # | Item | Bukti | Status |
+|---|---|---|---|
+| 1 | Paket SaaS + batas fitur/kuota | Tabel `subscription_plans`, `SubscriptionPlanService`, `SubscriptionPlan` model, seed Starter/Growth/Scale, halaman `/platform/plans` | [x] |
+| 2 | Status langganan `trial`, `active`, `past_due`, `suspended`, `cancelled`, `expired` | Enum `SubscriptionStatus` + state machine `canTransitionTo()`, `business_subscriptions`, `SubscriptionService::changeStatus` | [x] |
+| 3 | Kuota staff, member, program, volume transaksi | `SubscriptionUsageService`; staff/member/program dihitung live, transaksi via `subscription_usage_counters` | [x] |
+| 4 | Enforcement kuota di service | `BusinessInvitationService`, `BusinessUserService::reactivate`, `MembershipService::join`, `LoyaltyProgramService::create`, `TransactionService::performCompletion` | [x] |
+| 5 | Middleware entitlement/fitur | `EnsureBusinessSubscription` (`subscription.active`) + `EnsurePlanFeature` (`plan.feature:*`); billing tetap terbuka | [x] |
+| 6 | Super Admin mengelola paket & langganan | Volt `platform.plans`, `platform.subscriptions`, `platform.subscription`; ubah paket/status, renew, cancel scheduling, timeline | [x] |
+| 7 | Billing provider hanya setelah disetujui | Provider-agnostic; kolom referensi nullable; tidak ada API key/webhook/penagihan nyata | [x] |
+| 8 | Platform email / notifikasi status | `NotificationType::SubscriptionStatusChanged` + dispatch ke owner aktif saat status berubah | [x] |
+| 9 | Monitoring queue | `RecordQueueHeartbeat` job + ringkasan pending/reserved/failed/oldest pada `/platform/operations` | [x] |
+| 10 | Monitoring scheduler | Command `memberku:heartbeat` tiap menit + `platform_heartbeats` + status healthy/stale/missing | [x] |
+| 11 | Backup/restore runbook + retensi | `docs/BACKUP_RESTORE.md`; konfigurasi `PLATFORM_BACKUP_RETENTION_DAYS`, `PLATFORM_DATA_RETENTION_DAYS` | [x] |
+| 12 | Workflow penangguhan tenant | `processDue()` trial→expired, active→past_due→suspended, cancel-at-period-end→cancelled; banner + halaman billing | [x] |
+| 13 | Dashboard pemakaian platform | `/platform/usage` dengan filter risiko kuota dan snapshot seluruh tenant | [x] |
+| 14 | Dokumentasi deploy staging | `docs/STAGING_DEPLOYMENT.md`; scheduler cron, queue worker, smoke test, rollback | [x] |
+| 15 | Test entitlement, kuota, transisi, tenant suspended | 22 test Phase 10: `SubscriptionLifecycleTest`, `SubscriptionEntitlementTest`, `SubscriptionQuotaTest`, `PlatformSubscriptionManagementTest` | [x] |
+| 16 | Dokumentasi & README | `docs/PLATFORM_OPERATIONS.md`, DATABASE, ERD, README, PHASE_CHECKLIST diperbarui | [x] |
+
+### Command dan hasil aktual
+
+```powershell
+php artisan migrate --force   # 5 migration Phase 10 DONE
+php artisan test              # 345 passed (1063 assertions)
+vendor/bin/pint --test        # passed
+npm run build                 # built in 1.50s
+```
+
+### Catatan
+
+- Langganan baru otomatis dibuat sebagai `trial` pada paket default melalui observer `Business`; tenant lama di-backfill `active` oleh migration.
+- Paket default wajib aktif dan memuat semua fitur agar tenant existing tidak kehilangan akses setelah upgrade.
+- Kuota diperiksa di dalam DB transaction dengan row lock; konsumsi volume transaksi hanya terjadi pada transisi nyata `draft` → `completed`.
+- Status langganan terpisah dari status usaha. `suspended` langganan memblokir route operasional, tetapi halaman billing tetap dapat dibuka owner.
+- Billing masih manual. Provider pembayaran, invoice otomatis, webhook signature/idempotency, dan pajak/prorasi belum diimplementasikan karena provider belum dipilih.
+- Backup/restore adalah prosedur operasional, bukan fitur in-app. Queue worker perlu dijalankan agar heartbeat queue terdeteksi.
+- Phase 11 (Security Hardening & Production Launch) belum dimulai.
+
+---
+
+## Phase 11 — Security Hardening & Production Launch
+
+**Status:** Selesai (siap rilis staging/produksi; deploy produksi menunggu persetujuan operator)
+**Tanggal:** 15 Desember 2026
+
+| # | Item | Bukti | Status |
+|---|---|---|---|
+| 1 | Review routes, middleware, policies, cross-tenant IDOR, session & upload | `docs/SECURITY_AUDIT_REPORT.md`; `SecurityHeaders`, `RateLimitGuard`, `config/security.php`, `config/session.php` | [x] |
+| 2 | Dependency vulnerability audit | `composer audit` (0 advisories), `npm audit --omit=dev` (0 vulnerabilities) | [x] |
+| 3 | Static analysis & CI pipeline | `php vendor/bin/phpstan analyse` (level 5, 0 errors); ditambahkan ke `.github/workflows/ci.yml` | [x] |
+| 4 | Privacy Policy & Terms of Service | `GET /privacy` (`legal.privacy`), `GET /terms` (`legal.terms`) | [x] |
+| 5 | Alerting kesehatan platform | `memberku:check-platform-health` dijadwalkan tiap 5 menit (`routes/console.php`), log `platform.health.alert` | [x] |
+| 6 | Load & concurrency smoke test | `tests/Feature/Production/LoadAndConcurrencySmokeTest.php` (batch 30 transaksi, 60 stamp, 10 redemption, 0 mismatch) | [x] |
+| 7 | Production runbook, rollback, incident response & UAT checklist | `docs/PRODUCTION_RUNBOOK.md`, `docs/UAT_CHECKLIST.md`, `docs/BACKUP_RESTORE.md` | [x] |
+| 8 | Security hardening & full automated tests | 9 test `tests/Feature/Production/*`; total suite **354 passed (1102 assertions)** | [x] |
+
+### Command dan hasil aktual
+
+```powershell
+composer audit --no-interaction               # No security vulnerability advisories found
+npm audit --omit=dev                          # found 0 vulnerabilities
+php vendor/bin/phpstan analyse --no-progress  # [OK] No errors
+php vendor/bin/pint --test                    # passed
+npm run build                                 # built in 1.29s
+php artisan test                              # 354 passed (1102 assertions)
+```
+
+### Catatan
+
+- Deploy ke server produksi dan backup/restore drill pada infrastruktur target tetap memerlukan eksekusi & sign-off operator sesuai [docs/PRODUCTION_RUNBOOK.md](PRODUCTION_RUNBOOK.md) dan [docs/UAT_CHECKLIST.md](UAT_CHECKLIST.md).

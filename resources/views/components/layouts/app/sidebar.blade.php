@@ -156,6 +156,15 @@
                                 wire:navigate
                             >Pengaturan usaha</flux:navlist.item>
                         @endif
+
+                        @if ($currentBusiness->isActive() && $navUser->hasBusinessPermission($currentBusiness, \App\Domain\Tenant\Enums\Permission::BillingView))
+                            <flux:navlist.item
+                                icon="credit-card"
+                                :href="route('business.billing', $currentBusiness)"
+                                :current="request()->routeIs('business.billing*')"
+                                wire:navigate
+                            >Langganan</flux:navlist.item>
+                        @endif
                     </flux:navlist.group>
                 @endif
 
@@ -166,6 +175,18 @@
                         </flux:navlist.item>
                         <flux:navlist.item icon="building-storefront" :href="route('platform.businesses')" :current="request()->routeIs('platform.businesses')" wire:navigate>
                             Usaha
+                        </flux:navlist.item>
+                        <flux:navlist.item icon="rectangle-stack" :href="route('platform.plans')" :current="request()->routeIs('platform.plans')" wire:navigate>
+                            Paket
+                        </flux:navlist.item>
+                        <flux:navlist.item icon="credit-card" :href="route('platform.subscriptions')" :current="request()->routeIs('platform.subscriptions*')" wire:navigate>
+                            Langganan
+                        </flux:navlist.item>
+                        <flux:navlist.item icon="chart-bar" :href="route('platform.usage')" :current="request()->routeIs('platform.usage')" wire:navigate>
+                            Pemakaian
+                        </flux:navlist.item>
+                        <flux:navlist.item icon="server-stack" :href="route('platform.operations')" :current="request()->routeIs('platform.operations')" wire:navigate>
+                            Operasional
                         </flux:navlist.item>
                         <flux:navlist.item icon="tag" :href="route('platform.categories')" :current="request()->routeIs('platform.categories')" wire:navigate>
                             Kategori
